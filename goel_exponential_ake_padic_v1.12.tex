@@ -1,0 +1,1468 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tabularx,placeins,enumitem,needspace,afterpage}
+\usepackage[margin=1in]{geometry}
+\setlist{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\usepackage{tikz}
+\usetikzlibrary{patterns,arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{xurl}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black]{hyperref}
+
+\hypersetup{
+  pdftitle={One Algorithm Decides p-Adic Exponential Fields Across All Primes},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{maintheorem}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheoremstyle{breakthm}%
+  {10pt}{8pt}{\itshape}{}{\bfseries}{.}{\newline}{}
+\theoremstyle{breakthm}
+\newtheorem{openquestion}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.5em
+
+\title[One Algorithm Decides $p$-Adic Exponential Fields Across All Primes]{One Algorithm Decides $p$-Adic Exponential Fields\\Across All Primes}
+\author{Dave Goel}
+\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 14, 2026.}
+\subjclass[2020]{Primary 03C60, 03B25, 11U05; Secondary 11S80, 12L05, 32P05}
+\keywords{$p$-adic exponential fields, Ax--Kochen--Ershov transfer principle, uniform decidability, Gevrey Weierstrass systems, Denef--Pas quantifier elimination, Ax's differential Schanuel theorem}
+
+\begin{document}
+
+\begin{abstract}
+We establish the Exponential Ax--Kochen--Ershov Transfer Principle and resolve the first-order decidability of $p$-adic exponential fields on their full convergence disks, locally at every prime and uniformly across all primes. For every prime $p$ and every finite extension $K/\mathbb{Q}_p$, we prove decidability of $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ (uniformly in $p$ for $\mathbb{Q}_p$), and effective model-completeness and decidability of $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on its full maximal open convergence disk. Introducing the uniform Gevrey separated Weierstrass system $\mathcal{G}$ over $(\mathbb{Q}, \{0\})$ with Hironaka--Grauert weighted division and Denef--Pas relative quantifier elimination, we prove that $\prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})/\mathcal{U} \equiv (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}})$. Using a computable strictly convergent Gevrey system and Ax's differential Schanuel theorem, we prove effective decidability of $k((t))_{\exp}$ for every decidable characteristic-$0$ field $k$, the asymptotic $p$-adic exponential theory, and uniform decidability across all primes $p$ with explicit thresholds $P(\varphi)$.
+\end{abstract}
+
+\maketitle
+
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Ax and Kochen~\cite{AK65a,AK65b,AK66} and Ershov~\cite{Ers65} showed that for any nonprincipal ultrafilter $\mathcal{U}$ on the primes, the ultraproduct $\prod_p \mathbb{Q}_p / \mathcal{U}$ is elementarily equivalent to $\prod_p \mathbb{F}_p((t)) / \mathcal{U}$, yielding a uniform decision procedure for the first-order theories of the $p$-adic fields $\mathbb{Q}_p$. In the Archimedean exponential setting, Tarski asked whether $(\mathbb{R}, +, \cdot, \exp)$ is decidable; Macintyre and Wilkie~\cite{MW96} derived decidability of $\mathbb{R}_{\exp}$ from Schanuel's conjecture, while $(\mathbb{C}, +, \cdot, \exp)$ fails to be decidable because the kernel $\ker(\exp) = 2\pi i \mathbb{Z}$ defines the integers.
+
+The model theory of $p$-adic exponential rings $(\mathbb{Z}_p, +, \cdot, E_p)$, where $E_p(x) = \exp_p(px)$ for $p \ge 3$ and $E_2(x) = \exp_2(4x)$, was initiated by Macintyre and developed by Mariaule~\cite{Mar13,Mar14,Mar17}, who showed that at each fixed prime $p$ the $p$-adic Schanuel conjecture yields decidability of $(\mathbb{Z}_p, +, \cdot, E_p)$ via effective strong model-completeness of an exponential-trigonometric expansion $\mathbb{Z}_{p,\mathrm{EC}}$~\cite{Mar17}, alongside effective model-completeness and decidability of $(\mathcal{O}_{\mathbb{C}_p}, +, -, \cdot, 0, 1, \mid, E_p)$~\cite[Theorems 6.2.11, 6.3.6, and 6.4.2]{Mar13}. On the analytic valued-field side, van den Dries~\cite{vdD92} established Ax--Kochen--Ershov transfer over $\mathbb{Z}[[t]]$ for $\mathbb{Z}[[t]]\langle\xi\rangle$-analytic structures between $\prod_p \mathbb{Q}_p / \mathcal{U}$ and $\prod_p \mathbb{F}_p((t)) / \mathcal{U}$ (see~\cite[\S1]{CL11}); subsequent work of Lipshitz~\cite{Lip93}, Lipshitz--Robinson~\cite{LR00}, Cluckers--Lipshitz~\cite{CL11,CL17}, and Eterovi\'c--Vermeulen~\cite{EV26} built out separated and strictly convergent analytic quantifier elimination, analytic transfer, and Hensel minimality. The factorial denominators $n!$ ($n \ge 2$) in $\exp(y) = \sum_{n=0}^{\infty} y^n / n!$ prevent either $\exp(y)$ or $\exp(ty)$ from belonging to $\mathbb{Z}[[t]]\langle\xi\rangle$ or converging in characteristic $p > 0$. Exponentiation therefore falls outside the $\mathbb{Z}[[t]]$-analytic framework, leaving open both an Exponential Ax--Kochen--Ershov transfer principle and any uniform decision procedure across all primes $p$.
+
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, execute at begin picture={\thickmuskip=3mu \medmuskip=2mu \thinmuskip=1.5mu}]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{192,232,204}
+  \definecolor{opengray}{RGB}{236,238,242}
+  \definecolor{openborder}{RGB}{125,132,145}
+  \definecolor{nonred}{RGB}{182,36,36}
+  \definecolor{softred}{RGB}{246,216,216}
+
+  \fill[priorpale] (0.0, 14.08) rectangle (0.38, 14.30); \draw[newdark!70, line width=0.9pt] (0.0, 14.08) rectangle (0.38, 14.30);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (0.48, 14.19) {Prior proved};
+
+  \fill[opengray] (2.65, 14.08) rectangle (3.03, 14.30); \draw[openborder, dashed, line width=0.9pt] (2.65, 14.08) rectangle (3.03, 14.30);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont] at (3.13, 14.19) {Open};
+
+  \fill[newdark] (4.65, 14.08) rectangle (5.03, 14.30); \draw[newdark, line width=0.9pt] (4.65, 14.08) rectangle (5.03, 14.30);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (5.13, 14.19) {Proved (this paper, Thms~1--5)};
+
+  \fill[softred] (10.15, 14.08) rectangle (10.53, 14.30);
+  \fill[pattern=north east lines, pattern color=nonred!55] (10.15, 14.08) rectangle (10.53, 14.30);
+  \draw[nonred, line width=0.9pt] (10.15, 14.08) rectangle (10.53, 14.30);
+  \node[anchor=west, font=\fontsize{6.3}{7.1}\selectfont\bfseries] at (10.63, 14.19) {Undecidable};
+
+  \begin{scope}[yshift=7.78cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 5.90) {(a) Previously known results for exponential fields};
+
+    \fill[softred] (3.65, 4.98) rectangle (15.65, 5.62);
+    \fill[pattern=north east lines, pattern color=nonred!42] (3.65, 4.98) rectangle (15.65, 5.62);
+    \draw[nonred, line width=0.9pt] (3.65, 4.98) rectangle (15.65, 5.62);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 5.30) {Complex $\mathbb{C}_{\exp}$\\(Archimedean)};
+    \node[align=center, text width=11.0cm, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=nonred!88!black, fill=white, fill opacity=0.93, text opacity=1, inner sep=2.2pt] at (9.65, 5.30) {UNDECIDABLE---periodic kernel $\ker(\exp) = 2\pi i \mathbb{Z}$ defines $\mathbb{Z}$};
+
+    \fill[opengray] (3.65, 4.12) rectangle (15.65, 4.76);
+    \draw[openborder, dashed, line width=0.9pt] (3.65, 4.12) rectangle (15.65, 4.76);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 4.44) {Real $\mathbb{R}_{\exp}$\\(Archimedean)};
+    \node[align=center, text width=11.3cm, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=black!68] at (9.65, 4.44) {?~~OPEN (Tarski's problem; Macintyre--Wilkie~\cite{MW96} from real Schanuel)};
+
+    \fill[priorpale] (3.65, 3.26) rectangle (7.45, 3.90);
+    \fill[opengray] (7.55, 3.26) rectangle (15.65, 3.90);
+    \draw[newdark!65, line width=0.9pt] (3.65, 3.26) rectangle (7.45, 3.90);
+    \draw[openborder, dashed, line width=0.9pt] (7.55, 3.26) rectangle (15.65, 3.90);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 3.58) {Local $\mathbb{Q}_p$, $K/\mathbb{Q}_p$\\(fixed prime $p$)};
+    \node[align=center, text width=3.55cm, font=\fontsize{5.4}{6.2}\selectfont, text=newdark!85!black] at (5.55, 3.58) {\textbf{Prior: }restricted $E_p$ on $\mathbb{Z}_p$\\(fixed $p$~\cite{Mar14,Mar17})};
+    \node[align=center, text width=7.75cm, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=black!68] at (11.60, 3.58) {?~~OPEN: full disk $\mathcal{D}_K$, $\log_p|_{1+\mathfrak{m}_K}$,\\Galois base change, uniform in $p$};
+
+    \fill[priorpale] (3.65, 2.40) rectangle (7.45, 3.04);
+    \fill[opengray] (7.55, 2.40) rectangle (15.65, 3.04);
+    \draw[newdark!65, line width=0.9pt] (3.65, 2.40) rectangle (7.45, 3.04);
+    \draw[openborder, dashed, line width=0.9pt] (7.55, 2.40) rectangle (15.65, 3.04);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 2.72) {Alg.\ closed $\mathbb{C}_p$\\(non-Archimedean)};
+    \node[align=center, text width=3.55cm, font=\fontsize{5.4}{6.2}\selectfont, text=newdark!85!black] at (5.55, 2.72) {\textbf{Prior: }valued ring $(\mathcal{O}_{\mathbb{C}_p}, E_p)$\\(fixed $p$~\cite{Mar13})};
+    \node[align=center, text width=7.75cm, font=\fontsize{5.6}{6.4}\selectfont\bfseries, text=black!68] at (11.60, 2.72) {?~~OPEN: full maximal open disk $\mathcal{D}_p$\\and all closed subdisks $\mathcal{D}_{p,\gamma}$};
+
+    \fill[opengray] (3.65, 1.54) rectangle (15.65, 2.18);
+    \draw[openborder, dashed, line width=0.9pt] (3.65, 1.54) rectangle (15.65, 2.18);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 1.86) {Laurent $k((t))_{\exp}$\\\& AKE transfer};
+    \node[align=center, text width=11.3cm, font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=black!68] at (9.65, 1.86) {?~~OPEN---$1/n!$ leaves $\mathbb{Z}[[t]]\langle\xi\rangle$, excluding $\exp$ from analytic AKE~\cite{vdD92,CL11}};
+
+    \fill[opengray] (3.65, 0.68) rectangle (15.65, 1.32);
+    \draw[openborder, dashed, line width=0.9pt] (3.65, 0.68) rectangle (15.65, 1.32);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 1.00) {Asymptotic \&\\uniform all $p$};
+    \node[align=center, text width=11.3cm, font=\fontsize{5.7}{6.5}\selectfont\bfseries, text=black!68] at (9.65, 1.00) {?~~OPEN---no asymptotic theory $\mathrm{Th}_{\mathrm{asymp}}$, threshold $P(\varphi)$, or uniform $(p,\varphi)$ algorithm};
+
+    \draw[->, thick] (3.65, 0.44) -- (15.72, 0.44);
+    \foreach \x/\lbl in {5.55/{Restricted disk ($E_p$)}, 9.65/{Full disk ($\mathcal{D}_K, \mathcal{D}_p$) \& $k((t))_{\exp}$}, 13.85/{Transfer \& uniform all $p$}} {
+      \draw[thick] (\x, 0.36) -- (\x, 0.44);
+      \node[anchor=north, font=\fontsize{5.5}{6.3}\selectfont] at (\x, 0.33) {\lbl};
+    }
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 7.62) -- (15.65, 7.62);
+
+  \begin{scope}[yshift=1.36cm]
+    \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 5.90) {(b) This paper (Theorems~1--5)};
+
+    \fill[softred] (3.65, 4.98) rectangle (15.65, 5.62);
+    \fill[pattern=north east lines, pattern color=nonred!42] (3.65, 4.98) rectangle (15.65, 5.62);
+    \draw[nonred, line width=0.9pt] (3.65, 4.98) rectangle (15.65, 5.62);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 5.30) {Complex $\mathbb{C}_{\exp}$\\(Archimedean)};
+    \node[align=center, text width=11.0cm, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=nonred!88!black, fill=white, fill opacity=0.93, text opacity=1, inner sep=2.2pt] at (9.65, 5.30) {UNDECIDABLE---unchanged (contrasts sharply with decidable $\mathbb{C}_p$ on $\mathcal{D}_p$)};
+
+    \fill[opengray] (3.65, 4.12) rectangle (15.65, 4.76);
+    \draw[openborder, dashed, line width=0.9pt] (3.65, 4.12) rectangle (15.65, 4.76);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 4.44) {Real $\mathbb{R}_{\exp}$\\(Archimedean)};
+    \node[align=center, text width=11.3cm, font=\fontsize{5.8}{6.6}\selectfont\bfseries, text=black!68] at (9.65, 4.44) {?~~OPEN---Archimedean real exponential case unchanged};
+
+    \fill[priorpale] (3.65, 3.26) rectangle (7.45, 3.90);
+    \fill[newdark] (7.55, 3.26) rectangle (15.65, 3.90);
+    \draw[newdark!65, line width=0.9pt] (3.65, 3.26) rectangle (7.45, 3.90);
+    \draw[newdark, line width=0.9pt] (7.55, 3.26) rectangle (15.65, 3.90);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 3.58) {Local $\mathbb{Q}_p$, $K/\mathbb{Q}_p$\\(fixed prime $p$)};
+    \node[align=center, text width=3.55cm, font=\fontsize{5.4}{6.2}\selectfont, text=newdark!85!black] at (5.55, 3.58) {\textbf{Prior: }restricted $E_p$ on $\mathbb{Z}_p$\\(fixed $p$~\cite{Mar14,Mar17})};
+    \node[align=center, text width=7.85cm, font=\fontsize{5.4}{6.3}\selectfont\bfseries, text=white] at (11.60, 3.58) {{\hypersetup{citecolor=white,linkcolor=white}Theorem~1: DECIDABLE on full $\mathcal{D}_K$ \& $\log_p|_{1+\mathfrak{m}_K}$ ($\forall K/\mathbb{Q}_p$)\\[-0.5pt]{\normalfont\fontsize{5.0}{5.8}\selectfont uniform in $p$ for $\mathbb{Q}_p$; Galois lattice $\mathcal{O}_{F_N}$ + adjugate Hensel +~\cite{OAI382}}}};
+
+    \fill[priorpale] (3.65, 2.40) rectangle (7.45, 3.04);
+    \fill[newdark] (7.55, 2.40) rectangle (15.65, 3.04);
+    \draw[newdark!65, line width=0.9pt] (3.65, 2.40) rectangle (7.45, 3.04);
+    \draw[newdark, line width=0.9pt] (7.55, 2.40) rectangle (15.65, 3.04);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 2.72) {Alg.\ closed $\mathbb{C}_p$\\(non-Archimedean)};
+    \node[align=center, text width=3.55cm, font=\fontsize{5.4}{6.2}\selectfont, text=newdark!85!black] at (5.55, 2.72) {\textbf{Prior: }valued ring $(\mathcal{O}_{\mathbb{C}_p}, E_p)$\\(fixed $p$~\cite{Mar13})};
+    \node[align=center, text width=7.85cm, font=\fontsize{5.4}{6.3}\selectfont\bfseries, text=white] at (11.60, 2.72) {Theorem~2: DECIDABLE \& model-complete on full $\mathcal{D}_p$\\[-0.5pt]{\normalfont\fontsize{5.0}{5.8}\selectfont torsion-free $1+\mathcal{D}_p$ interdefinability; covers all closed $\mathcal{D}_{p,\gamma}$}};
+
+    \fill[newdark] (3.65, 1.54) rectangle (15.65, 2.18);
+    \draw[newdark, line width=0.9pt] (3.65, 1.54) rectangle (15.65, 2.18);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 1.86) {Laurent $k((t))_{\exp}$\\\& AKE transfer};
+    \node[align=center, text width=11.5cm, font=\fontsize{5.4}{6.3}\selectfont\bfseries, text=white] at (9.65, 1.86) {{\hypersetup{citecolor=white,linkcolor=white}Theorems~3 \& 4: EXPONENTIAL AKE \& DECIDABLE $k((t))_{\exp}$ (decidable $k$)\\[-0.5pt]{\normalfont\fontsize{5.0}{5.8}\selectfont uniform Gevrey $\mathcal{G}$ + Hironaka--Grauert + Denef--Pas QE + Ax~\cite{Ax71}}}};
+
+    \fill[newdark] (3.65, 0.68) rectangle (15.65, 1.32);
+    \draw[newdark, line width=0.9pt] (3.65, 0.68) rectangle (15.65, 1.32);
+    \node[anchor=east, align=right, font=\fontsize{6.0}{6.8}\selectfont\bfseries] at (3.50, 1.00) {Asymptotic \&\\uniform all $p$};
+    \node[align=center, text width=11.5cm, font=\fontsize{5.4}{6.3}\selectfont\bfseries, text=white] at (9.65, 1.00) {{\hypersetup{citecolor=white,linkcolor=white}Theorems~4 \& 5: DECIDABLE $\mathrm{Th}_{\mathrm{asymp}}$ \& UNIFORM ALL-$p$ ALGORITHM\\[-0.5pt]{\normalfont\fontsize{5.0}{5.8}\selectfont explicit threshold $P(\varphi)$ + Ax finite fields~\cite{Ax68} + uniform Thm~1 for $p \le P(\varphi)$}}};
+
+    \draw[->, thick] (3.65, 0.44) -- (15.72, 0.44);
+    \foreach \x/\lbl in {5.55/{Restricted disk ($E_p$)}, 9.65/{Full disk ($\mathcal{D}_K, \mathcal{D}_p$) \& $k((t))_{\exp}$}, 13.85/{Transfer \& uniform all $p$}} {
+      \draw[thick] (\x, 0.36) -- (\x, 0.44);
+      \node[anchor=north, font=\fontsize{5.5}{6.3}\selectfont] at (\x, 0.33) {\lbl};
+    }
+  \end{scope}
+\end{tikzpicture}
+\caption{Summary of first-order decidability and Ax--Kochen--Ershov (AKE) transfer for exponential fields. \textbf{(a)}~Previously known results: $\mathbb{C}_{\exp}$ is undecidable, $\mathbb{R}_{\exp}$ remains open (Macintyre--Wilkie~\cite{MW96} deduced it from real Schanuel), Mariaule~\cite{Mar13,Mar14,Mar17} proved fixed-prime restricted-$E_p$ results for $\mathbb{Z}_p$ and $\mathcal{O}_{\mathbb{C}_p}$, and analytic AKE over $\mathbb{Z}[[t]]$~\cite{vdD92,CL11} excluded $\exp(y) = \sum y^n/n!$ because of its rational factorial denominators $1/n!$. \textbf{(b)}~This paper (Theorems~\ref{thm:1}--\ref{thm:5}): prior results and the Archimedean contrast remain intact, while all four non-Archimedean rows are resolved across full maximal convergence disks $\mathcal{D}_K, \mathcal{D}_p$, formal Laurent exponential fields $k((t))_{\exp}$ over every decidable characteristic-$0$ field $k$, the canonical Exponential AKE ultraproduct transfer, and uniform decidability across all primes $p$. Here QE denotes quantifier elimination.}\label{fig:overview}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[t!]
+\centering
+\caption{Comparison of prior literature and the five main theorems of this paper across local, algebraically closed, formal Laurent, and uniform-prime exponential fields. Here QE denotes quantifier elimination.}\label{tab:comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Regime} & \textbf{Prior Literature} & \textbf{This Paper (Theorems~\ref{thm:1}--\ref{thm:5})} \\
+\midrule
+\textbf{Finite extensions $K/\mathbb{Q}_p$} (full disk $\mathcal{D}_K$, $\log_p$) &
+Fixed-prime restricted $(\mathbb{Z}_p, E_p)$~\cite{Mar14,Mar17}; non-Galois base-change subtlety in~\cite[\S4]{Mar14}; no uniformity in $p$. &
+\textbf{Theorem~\ref{thm:1}:} Decidability of $(K, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ for every $p$ and every $K/\mathbb{Q}_p$, uniformly computable in $p$ for $\mathbb{Q}_p$ and $(\mathbb{Z}_p, E_p)$. \\
+\midrule
+\textbf{Algebraically closed $\mathbb{C}_p$} (full open disk $\mathcal{D}_p$) &
+Valued ring $(\mathcal{O}_{\mathbb{C}_p}, \mid, E_p)$ at fixed $p$~\cite{Mar13}; full maximal open disk $\mathcal{D}_p$ open. &
+\textbf{Theorem~\ref{thm:2}:} Effective model-completeness and decidability of $(\mathbb{C}_p, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on $\mathcal{D}_p$ and every closed subdisk $\mathcal{D}_{p,\gamma}$ via torsion-free interdefinability. \\
+\midrule
+\textbf{Exponential AKE transfer} (ultraproducts $\prod \mathbb{Q}_p/\mathcal{U}$) &
+$\mathbb{Z}[[t]]$-analytic AKE~\cite{vdD92,CL11} excludes $\exp(y) = \sum y^n/n!$ due to $1/n!$ denominators. &
+\textbf{Theorem~\ref{thm:3}:} Uniform Gevrey system $\mathcal{G}$ + Hironaka--Grauert division + pure Denef--Pas QE give canonical Exponential AKE transfer. \\
+\midrule
+\textbf{Laurent $k((t))_{\exp}$ \& $\mathrm{Th}_{\mathrm{asymp}}$} &
+No computable Gevrey pre-Weierstrass presentation or decidable zero-testing for $k((t))_{\exp}$. &
+\textbf{Theorem~\ref{thm:4}:} Computable $\mathcal{W}_{\exp}$ + faithful-flat $\mathcal{W}_{\exp}^H$ + Ax differential Schanuel zero-testing decide $k((t))_{\exp}$ (for every decidable char.-$0$ $k$) and $\mathrm{Th}_{\mathrm{asymp}}$. \\
+\midrule
+\textbf{Uniform decision across all primes $p$} &
+No explicit prime threshold $P(\varphi)$ or single algorithm deciding $(p,\varphi)$ or all/cofinite/infinitely many $p$. &
+\textbf{Theorem~\ref{thm:5}:} Explicit computable $P(\varphi)$ + Ax finite-field decision~\cite{Ax68} + uniform Theorem~\ref{thm:1} decide $(p,\varphi)$ and all/cofinite/infinitely many $p$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+
+
+In this paper we prove five main theorems covering the local, asymptotic, and uniform decidability of $p$-adic exponential fields on their natural convergence disks.
+
+\begin{enumerate}
+\item \emph{All $p$-adic number fields on their full convergence disk (Theorem 1).} Let $p$ be any prime and let $K/\mathbb{Q}_p$ be any finite extension, of arbitrary ramification index. We prove that $\operatorname{Th}(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ is decidable, where $\mathcal{D}_K = \{x \in K : v_p(x) > 1/(p-1)\}$ is the full maximal disk of convergence of $\exp_p$ in $K$. For $\mathbb{Q}_p$ and $(\mathbb{Z}_p, +, \cdot, E_p)$, the decision procedure is uniform in the input prime $p$. Relative to \cite[Theorem 9.5]{Mar17} and \cite[Theorem A]{OAI382}, our existential semi-decision proof is self-contained. It uses a $G_N$-stable integral lattice $\mathcal{O}_{F_N}$ with a chosen $\mathbb{Z}$-basis, a two-polynomial Galois Krasner tower matching \cite[\S4]{Mar17}, maximal-Jacobian-rank adjugate desingularization, Nakayama prime-ideal certification, and Galois-uniqueness Hensel descent. This construction also repairs a non-Galois-over-$\mathbb{Q}$ base-change subtlety in \cite[\S4]{Mar14}.
+
+\item \emph{The algebraically closed field $\mathbb{C}_p$ on its full open disk (Theorem 2).} For every prime $p$, the theory $\operatorname{Th}(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on the maximal open convergence disk $\mathcal{D}_p = \{z \in \mathbb{C}_p : v_p(z) > 1/(p-1)\}$ is effectively model-complete and decidable. The same holds on every closed subdisk $\mathcal{D}_{p,\gamma}$ with $\gamma \in \mathbb{Q}_{>1/(p-1)}$. The proof combines \cite[Theorem 6.3.6 and Proposition 6.4.1]{Mar13} with Theorem 1 (via \cite[Theorem A]{OAI382}) and the quantifier-free torsion-free interdefinability of Lemma 2.1(2).
+
+\item \emph{The Canonical Exponential Ax--Kochen--Ershov Transfer Principle (Theorem 3).} We introduce a uniform Gevrey separated Weierstrass system $\mathcal{G}$ over $(\mathbb{Q}, \{0\})$ that handles the factorial denominators $1/n!$ ($n \ge 2$) missing from $\mathbb{Z}[[t]]$-analytic systems. Work in the uniformizer-free language $\mathcal{L}_{\exp} = \{+, -, \cdot, 0, 1, \exp\}$, where $\exp(y) = \sum_{n \ge 0} y^n/n!$ is defined on the $0$-definable maximal ideal $\mathfrak{m}$. This domain coincides with $\mathcal{D}_{\mathbb{Q}_p} = p\mathbb{Z}_p$ for every odd prime $p \ge 3$ and with $t k[[t]]$ in $k((t))$. We prove that any two equicharacteristic-$0$ Henselian valued fields with coordinate-injection-compatible separated analytic $\mathcal{G}$-structures satisfy $(K, v, \sigma^K) \equiv (L, w, \sigma^L) \iff k_K \equiv k_L \text{ and } \Gamma_K \equiv \Gamma_L$. As a consequence, for every nonprincipal ultrafilter $\mathcal{U}$ on the odd primes,
+\[
+  \prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}}) / \mathcal{U} \;\equiv_{\mathcal{L}_{\exp}}\; (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}}).
+\]
+The same equivalence holds in the uniformizer-scaled language comparing $E_p(x) = \exp_p(px)$ with $\exp(tx)$.
+
+\item \emph{Formal Laurent exponential fields and the asymptotic theory (Theorem 4).} We build a countable, computably presented strictly convergent Gevrey pre-Weierstrass system $\mathcal{W}_{\exp}$ over the discrete valuation ring $(W_0, tW_0)$. Its $J$-adic completion into $\mathbb{Q}[[t]]\langle\xi\rangle[[\rho]]$ is faithfully flat, yielding a canonical separated extension $\mathcal{W}_{\exp}^H$ via \cite[Proposition 3.3.7]{CL17}. Zero-testing in $\mathcal{W}_{\exp}$ is decidable by Ax's differential Schanuel theorem \cite[Theorem 3]{Ax71} (cf.\ \cite[Theorem 3.12]{EV26}) together with adjugate-graph Hensel certification over Puiseux fields. It follows that $\operatorname{Th}(k((t)), +, \cdot, \exp|_{\mathfrak{m}})$ is decidable for every decidable characteristic-$0$ field $k$ (such as $\mathbb{C}, \mathbb{R}, \overline{\mathbb{Q}}$), and so is $\operatorname{Th}_{\mathrm{asymp}}(\{(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})\}_{p \ge 3})$.
+
+\item \emph{Uniform decidability across all primes (Theorem 5).} Any finite derivation in our recursively enumerable asymptotic theory $\Sigma_{\exp\text{-}\mathrm{AKE}}$ yields a pure ring sentence $\Psi_k$ together with an explicit computable threshold $P(\varphi)$ such that $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}}) \models \varphi \iff \mathbb{F}_p \models \Psi_k$ whenever $p > P(\varphi)$. Pairing this transfer with Ax's decision theorem for prime finite fields \cite[Theorem~$13''$]{Ax68} and the uniform fixed-prime procedure of Theorem 1 produces a single algorithm that decides $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}}) \models \varphi$ on input $(p, \varphi)$, as well as single algorithms deciding whether $\varphi$ holds for all primes $p$, for all sufficiently large primes $p$ (returning an explicit bound), or for infinitely many primes $p$.
+\end{enumerate}
+
+
+
+
+\subsection{Conventions and languages}\label{sec:conventions}
+
+Let $(K, v)$ be a valued field. We write $\mathcal{O}_K = \{x \in K : v(x) \ge 0\}$ for its valuation ring and $\mathfrak{m}_K = \{x \in K : v(x) > 0\}$ for its maximal ideal. Its residue field is $k_K = \mathcal{O}_K / \mathfrak{m}_K$, and its value group is $\Gamma_K = v(K^\times)$, written additively with $v(0) = \infty$.
+
+Fix a prime $p$. Let $\mathbb{C}_p$ denote the completion of an algebraic closure $\overline{\mathbb{Q}}_p$ of $\mathbb{Q}_p$. We normalize the valuation $v_p$ by $v_p(p) = 1$, with absolute value $|z|_p = p^{-v_p(z)}$. Put $\mathcal{D}_p = \{z \in \mathbb{C}_p : v_p(z) > 1/(p-1)\}$, $\mathcal{D}_K = \mathcal{D}_p \cap K$, and $\mathcal{D}_{p,\gamma} = \{z \in \mathbb{C}_p : v_p(z) \ge \gamma\}$ for $\gamma \in \mathbb{Q}_{> 1/(p-1)}$. Throughout the paper we use the full $p$-adic Schanuel theorem \cite[Theorem A]{OAI382}: for every prime $p$ and every $z = (z_1, \dots, z_n) \in \mathcal{D}_p^n$,
+\[
+  \operatorname{trdeg}_{\mathbb{Q}} \mathbb{Q}(z_1, \dots, z_n, \exp_p(z_1), \dots, \exp_p(z_n)) \ge \dim_{\mathbb{Q}} \operatorname{span}_{\mathbb{Q}}\{z_1, \dots, z_n\}.
+\]
+We also rely on Legendre's identity $v_p(n!) = \frac{n - s_p(n)}{p-1}$, where $s_p(n) \ge 1$ is the sum of the base-$p$ digits of $n \ge 1$.
+
+We use the canonical exponential language $\mathcal{L}_{\exp} = \{+, -, \cdot, 0, 1, \exp\}$, interpreting $\exp(y) = \sum_{n=0}^{\infty} y^n / n!$ on $\mathfrak{m}_K$ (resp. on $\mathcal{D}_K$, $\mathcal{D}_p$, or $\mathcal{D}_{p,\gamma}$) and $\exp(y) = 0$ outside that domain (following \cite[\S6.2]{CL11}). Whenever $\exp$ is interpreted on $\mathfrak{m}_K$, both $\mathfrak{m}_K$ and $\mathcal{O}_K$ are uniformly $0$-definable in $\mathcal{L}_{\exp}$ via
+\[
+  y \in \mathfrak{m}_K \iff \exp(y) \neq 0, \qquad x \in \mathcal{O}_K \iff (x = 0) \vee \big(\forall z\,(xz = 1 \to \exp(z) = 0)\big),
+\]
+so $v$, $k_K$, and $\Gamma_K$ are uniformly $0$-interpretable in $(K, +, \cdot, \exp|_{\mathfrak{m}})$.
+
+We also work in the three-sorted Denef--Pas language $\mathcal{L}_{\mathrm{Pas}}$. Its valued-field sort $\mathrm{VF}$ carries the operations $+, -, \cdot, 0, 1$ together with totalized inversion $(\cdot)^{-1}$ (where $0^{-1} = 0$). Its residue-field sort $\mathrm{RF}$ carries the ring language $+, -, \cdot, 0, 1$, and its value-group sort $\mathrm{VG}$ carries $+, -, 0, <, \infty$. The cross-sort maps are the valuation $v : \mathrm{VF} \to \mathrm{VG}$ and an angular component map $\mathrm{ac} : \mathrm{VF} \to \mathrm{RF}$, which obeys $\mathrm{ac}(0)=0$, restricts to a multiplicative homomorphism $K^\times \to k_K^\times$, and satisfies $\mathrm{ac}(u) = \bar{u}$ for every unit $u \in \mathcal{O}_K^\times$. The analytic expansions $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$ and $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}}$ add function symbols on $\mathrm{VF}$ alone, leaving $\mathrm{RF}$ and $\mathrm{VG}$ unchanged.
+
+
+
+\section{Torsion-Free Disks, Full-Disk Interdefinability, and Local Algebra Tools}\label{sec:prelim}
+
+We collect three preliminary lemmas that will be invoked in Sections 3, 4, and 7: full-disk interdefinability via the torsion-freeness of $1 + \mathcal{D}_p$, a computable Galois tower over $\mathbb{Q}_p$, and an adjugate-graph desingularization and Nakayama localization argument.
+
+
+\begin{lemma}[Torsion-Freeness of $1 + \mathcal{D}_p$ and Exact Full-Disk Interdefinability]\label{lem:2-1}
+Fix a prime $p$. Set $c_p := p$ if $p \ge 3$ and $c_2 := 4$, and define $E_p(z) := \exp_p(c_p z)$ on $\mathcal{O}_{\mathbb{C}_p}$.
+\begin{enumerate}
+\item The multiplicative group $1 + \mathcal{D}_p \subset \mathcal{O}_{\mathbb{C}_p}^\times$ is torsion-free. The map $\exp_p : (\mathcal{D}_p, +) \xrightarrow{\sim} (1 + \mathcal{D}_p, \cdot)$ is an isometric group isomorphism whose inverse is $\log_p|_{1+\mathcal{D}_p}$.
+\item Let $K \subseteq \mathbb{C}_p$ be any complete (or $\exp_p$-closed) subfield, such as a finite extension $K/\mathbb{Q}_p$ or $\mathbb{C}_p$ itself. For all $z, w \in K$,
+\[
+  \big(z \in \mathcal{D}_K \land w = \exp_p(z)\big) \;\iff\; \big(z \in \mathcal{D}_K \land w \in 1 + \mathcal{D}_K \land w^{c_p} = E_p(z)\big).
+\]
+Conversely, let $\gamma \in \mathbb{Q}$ satisfy $\gamma > \frac{1}{p-1}$, and pick an integer $N \ge 0$ with $v_p(c_p) + N \ge \gamma$ (taking $N = 0$ on the full disk $\mathcal{D}_p$). Then for all $x, w \in \mathcal{O}_{\mathbb{C}_p}$,
+\[
+  w = E_p(x) \;\iff\; \big(w \in 1 + \mathcal{D}_p \land w^{p^N} = \exp_p|_{\mathcal{D}_{p,\gamma}}(p^N c_p x)\big).
+\]
+Both $\mathcal{D}_K = \{z \in K : z^{p-1} \in p \mathfrak{m}_K\}$ and $\mathcal{D}_{p,\gamma} = \{z \in \mathbb{C}_p : z^b \in p^a \mathcal{O}_{\mathbb{C}_p}\}$ (for $\gamma = a/b$ with $a, b \in \mathbb{Z}_{>0}$) are $0$-definable in $(K, +, \cdot, \mathcal{O}_K)$.
+\item Let $K/\mathbb{Q}_p$ be a finite extension with ramification index $e = e(K/\mathbb{Q}_p)$ and uniformizer $\pi_K$. Set $r_K := \lfloor \frac{e}{p-1} \rfloor + 1$, and define $m_K := \lceil \log_p(r_K) \rceil + 1$ for $p \ge 3$ and $m_K := \lceil \log_2(r_K) \rceil + 2$ for $p = 2$. Then $\mathcal{D}_K = \pi_K^{r_K}\mathcal{O}_K$, and $(1 + y)^{p^{m_K}} \in 1 + \mathcal{D}_K$ holds for every $y \in \mathfrak{m}_K$. For all $u, v \in K$,
+\[
+  \big(u \in 1 + \mathfrak{m}_K \land v = \log_p(u)\big) \;\iff\; \big(u \in 1 + \mathfrak{m}_K \land p^{m_K} v \in \mathcal{D}_K \land \exp_p(p^{m_K} v) = u^{p^{m_K}}\big).
+\]
+Hence both $\exp_p|_{\mathcal{D}_K}$ and $\log_p|_{1+\mathfrak{m}_K}$ are $0$-definable in $(K, +, \cdot, E_p|_{\mathcal{O}_K})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose $\zeta \in 1 + \mathcal{D}_p$ has finite order $m = p^k \ell \ge 1$, where $p \nmid \ell$ and $k \ge 0$. Then $\zeta^{p^k} \in 1 + \mathcal{D}_p \subseteq 1 + \mathfrak{m}_{\mathbb{C}_p}$ is an $\ell$-th root of unity congruent to $1$ modulo $\mathfrak{m}_{\mathbb{C}_p}$. Because $X^\ell - 1$ is separable over $\overline{\mathbb{F}}_p$, this forces $\zeta^{p^k} = 1$. Suppose $k \ge 1$ and $\zeta$ has exact order $p^j$ with $j \ge 1$. Then $\zeta$ is a root of the $p^j$-th cyclotomic polynomial $\Phi_{p^j}(X)$, so $v_p(\zeta - 1) = \frac{1}{p^{j-1}(p-1)} \le \frac{1}{p-1}$. This contradicts $\zeta - 1 \in \mathcal{D}_p$, so $\zeta = 1$. That $\exp_p : \mathcal{D}_p \xrightarrow{\sim} 1 + \mathcal{D}_p$ is an isometric isomorphism with inverse $\log_p|_{1+\mathcal{D}_p}$ is standard \cite[Ch. 5, \S4.2]{Rob00}.
+
+(2) Take any $z \in \mathcal{O}_{\mathbb{C}_p}$. We have $v_p(c_p z) \ge v_p(c_p) > \frac{1}{p-1}$, since $v_p(p) = 1 > \frac{1}{p-1}$ for $p \ge 3$ and $v_2(4) = 2 > 1$. Therefore $E_p(z) = \exp_p(c_p z)$ converges strictly on $\mathcal{O}_{\mathbb{C}_p}$. Now let $K \subseteq \mathbb{C}_p$ be complete or $\exp_p$-closed, and let $z \in \mathcal{D}_K \subset \mathfrak{m}_K \subset \mathcal{O}_K$. Then both $\exp_p(z)$ and $E_p(z)$ lie in $1 + \mathcal{D}_K$, and $\exp_p(z)^{c_p} = \exp_p(c_p z) = E_p(z)$. Conversely, suppose $w \in 1 + \mathcal{D}_K$ satisfies $w^{c_p} = E_p(z) = \exp_p(z)^{c_p}$. Then $(w / \exp_p(z))^{c_p} = 1$ in the torsion-free group $1 + \mathcal{D}_p$, so $w = \exp_p(z)$ by (1). The reverse characterization of $E_p(x)$ from $\exp_p|_{\mathcal{D}_{p,\gamma}}$ (or $\exp_p|_{\mathcal{D}_p}$ when $N=0$) is identical: $v_p(p^N c_p x) \ge N + v_p(c_p) \ge \gamma$ puts $p^N c_p x \in \mathcal{D}_{p,\gamma}$, and $(w / E_p(x))^{p^N} = 1$ in $1 + \mathcal{D}_p$ gives $w = E_p(x)$. Finally, $z \in \mathcal{D}_K \iff v_p(z^{p-1}) > v_p(p) \iff z^{p-1} \in p \mathfrak{m}_K$, while $z \in \mathcal{D}_{p,\gamma} \iff v_p(z^b) \ge v_p(p^a) \iff z^b \in p^a \mathcal{O}_{\mathbb{C}_p}$.
+
+(3) Because $v_p(K^\times) = \frac{1}{e}\mathbb{Z}$, we have $v_p(z) > \frac{1}{p-1} \iff e v_p(z) \ge \lfloor \frac{e}{p-1}\rfloor + 1 = r_K$. Thus $\mathcal{D}_K = \pi_K^{r_K}\mathcal{O}_K$. Take any $y \in \mathfrak{m}_K$, and define $\alpha_0 := v_p(y) \ge 1/e$ and $\alpha_{k+1} := v_p((1+y)^{p^{k+1}} - 1)$. Expanding $(1+z)^p - 1 = \sum_{j=1}^p \binom{p}{j} z^j$ yields $\alpha_{k+1} \ge \min(1 + \alpha_k, p \alpha_k)$. While $\alpha_k < \frac{1}{p-1}$, this minimum equals $p\alpha_k$. Hence at most $t = \lceil \log_p(r_K)\rceil$ steps bring us to $\alpha_k \ge \frac{1}{p-1}$. Once $\alpha_k \ge \frac{1}{p-1}$, each further step gives $\alpha_{k+1} \ge \min(1 + \alpha_k, p\alpha_k) \ge \frac{p}{p-1} > \frac{1}{p-1}$. Therefore $(1+y)^{p^{m_K}} \in 1 + \mathcal{D}_K$.
+
+Now $\log_p : (1+\mathfrak{m}_K, \cdot) \to (K, +)$ is a homomorphism that coincides with $\exp_p^{-1}$ on $1 + \mathcal{D}_K$. It follows that $p^{m_K} \log_p(u) = \log_p(u^{p^{m_K}}) \in \mathcal{D}_K$ and $\exp_p(p^{m_K}\log_p(u)) = u^{p^{m_K}}$. Conversely, if $p^{m_K} v \in \mathcal{D}_K$ and $\exp_p(p^{m_K} v) = u^{p^{m_K}}$, applying $\log_p$ gives $p^{m_K} v = p^{m_K} \log_p(u)$, so $v = \log_p(u)$. To see that $\mathcal{O}_K$ is $0$-definable in $(K, +, \cdot)$, pick any prime $\ell > \max(e, p)$. Then $x \in \mathcal{O}_K \iff \exists y \in K\,(y^\ell = 1 + p x^\ell)$. Indeed, if $x \in \mathcal{O}_K$, then $1 + p x^\ell \in 1 + \mathfrak{m}_K \subseteq (K^\times)^\ell$ by Hensel's lemma since $\ell \neq p$. If $x \notin \mathcal{O}_K$, then $v_K(1 + p x^\ell) = e + \ell v_K(x) < 0$, which is not divisible by $\ell$ since $1 \le e < \ell$. Since $\mathfrak{m}_K = \{x \in \mathcal{O}_K : x = 0 \lor x^{-1} \notin \mathcal{O}_K\}$, both $\exp_p|_{\mathcal{D}_K}$ and $\log_p|_{1+\mathfrak{m}_K}$ are $0$-definable in $(K, +, \cdot, E_p|_{\mathcal{O}_K})$.
+\end{proof}
+
+
+\begin{lemma}[Computable Galois Krasner Tower Over $\mathbb{Q}_p$, Uniformly in $p$]\label{lem:2-2}
+There is a single algorithm taking a prime $p$ and $n \ge 1$ as input that computes two sequences of monic integer polynomials $Q_1, Q_2, \dots \in \mathbb{Z}[X]$ ($Q_n \mid Q_{n+1}$) and $H_1, H_2, \dots \in \mathbb{Z}[X]$ such that, letting $K_n \subset \overline{\mathbb{Q}}_p$ be the splitting field of $Q_n$ over $\mathbb{Q}_p$ of degree $d_n := [K_n : \mathbb{Q}_p]$, letting $F_n \subset \overline{\mathbb{Q}} \subset \overline{\mathbb{Q}}_p$ be the global Galois splitting field of $Q_n \cdot \prod_{j=1}^{n} H_j$ over $\mathbb{Q}$ equipped with compatible $p$-adic places $\mathfrak{P}_n$ (so $\mathbb{Q}_p F_n = K_n$), with $G_n := \operatorname{Gal}(K_n / \mathbb{Q}_p) = D_{\mathfrak{P}_n} \subseteq \operatorname{Gal}(F_n / \mathbb{Q})$ and $L_{0,n} := F_n \cap \mathbb{Q}_p = F_n^{G_n}$:
+\begin{enumerate}
+\item $K_1 \subseteq K_2 \subseteq \cdots$, and every finite extension of $\mathbb{Q}_p$ of degree at most $n$ inside $\overline{\mathbb{Q}}_p$ is contained in $K_n$;
+\item Each $H_n \in \mathbb{Z}[X]$ is monic of degree $d_n = [K_n : \mathbb{Q}_p]$, irreducible over $\mathbb{Q}_p$, and splits completely in $K_n$, so that \textbf{every} root $\beta_n \in \mathcal{O}_{F_n}$ of $H_n$ generates both $K_n = \mathbb{Q}_p(\beta_n)$ and its valuation ring $\mathcal{O}_{K_n} = \mathbb{Z}_p[\beta_n]$ (matching all three tower requirements of \cite[\S4, p. 15]{Mar17}); in particular, $\{1, \beta_n, \dots, \beta_n^{d_n-1}\}$ is a $\mathbb{Z}_p$-integral basis of $\mathcal{O}_{K_n}$ inside $\mathcal{O}_{F_n}$;
+\item One can compute an explicit $\mathbb{Z}$-basis $w_1, \dots, w_{D_n}$ of the full ring of integers $\mathcal{O}_{F_n}$ ($D_n = [F_n : \mathbb{Q}]$) together with the integer matrices $(e_{\sigma,\ell,a}) \in \mathrm{GL}_{D_n}(\mathbb{Z})$ satisfying $\sigma(w_\ell) = \sum_{a=1}^{D_n} e_{\sigma,\ell,a} w_a$ for every $\sigma \in G_n$, as well as a normal basis generator $\eta_n \in \mathcal{O}_{F_n}$ of $K_n / \mathbb{Q}_p$ whose Galois-conjugate matrix $M_n := (\rho(\sigma(\eta_n)))_{\rho,\sigma \in G_n} \in M_{d_n}(\mathcal{O}_{F_n})$ is invertible over $F_n$.
+
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix an integer $n \ge 1$. By Krasner's lemma \cite[Ch. 3]{Rob00}, the algebraic closure $\overline{\mathbb{Q}}_p$ has only finitely many extensions of $\mathbb{Q}_p$ of degree at most $n$. We can therefore find a monic polynomial $Q_n \in \mathbb{Z}[X]$ with $Q_{n-1} \mid Q_n$ whose splitting field $K_n$ over $\mathbb{Q}_p$ contains every such extension, whether ramified, unramified, or mixed.
+
+To locate $Q_n$ uniformly in $p$, enumerate all monic polynomials $P \in \mathbb{Z}[X]$ divisible by $Q_{n-1}$. For each $P$, form its local splitting field $K_P/\mathbb{Q}_p$ via a primitive element and express it in coordinates as $K_P \cong \mathbb{Q}_p^{d_P}$. Then check, for every $1 \le m \le n$, the pure $\mathbb{Q}_p$-sentence asserting that every monic irreducible polynomial of degree $m$ over $\mathbb{Q}_p$ has a root in $K_P$. By the Ax--Kochen--Ershov and Macintyre theorems, $\operatorname{Th}(\mathbb{Q}_p, +, \cdot)$ is uniformly decidable in $p$, so each check terminates uniformly in $p$. Local finiteness guarantees that this search finds a valid polynomial $Q_n$.
+
+Next, the valuation ring $\mathcal{O}_{K_n}$ is monogenic over $\mathbb{Z}_p$ \cite[Ch. 3]{Rob00}. Write $\mathcal{O}_{K_n} = \mathbb{Z}_p[\alpha]$, where $\alpha \in \mathcal{O}_{K_n}$ has a monic separable minimal polynomial $f_\alpha \in \mathbb{Z}_p[X]$ of degree $d_n$. Pick a monic integer polynomial $H_n \in \mathbb{Z}[X]$ of degree $d_n$ that approximates $f_\alpha$ closely in the $p$-adic topology. Simple-root Hensel lifting (Krasner's lemma) then supplies a root $\beta_n \in \mathcal{O}_{K_n}$ of $H_n$ arbitrarily close to $\alpha$.
+
+Such a polynomial $H_n$ is irreducible over $\mathbb{Q}_p$ and splits completely in the normal extension $K_n/\mathbb{Q}_p$. Its powers $1, \beta_n, \dots, \beta_n^{d_n-1}$ form a $\mathbb{Z}_p$-basis of $\mathcal{O}_{K_n}$. Equivalently, the order $\mathbb{Z}_p[\beta_n]$ is maximal, which is expressed by the discriminant identity
+\[
+  v_p\big(\operatorname{disc}(H_n)\big) = v_p\big(\operatorname{disc}(\mathcal{O}_{K_n}/\mathbb{Z}_p)\big).
+\]
+Because $K_n/\mathbb{Q}_p$ is Galois and $\deg H_n = d_n$, every root of $H_n$ is $G_n$-conjugate to $\beta_n$ and generates both $K_n = \mathbb{Q}_p(\beta_n)$ and $\mathcal{O}_{K_n} = \mathbb{Z}_p[\beta_n]$. We find $H_n$ uniformly in $p$ by enumerating monic degree-$d_n$ polynomials $H \in \mathbb{Z}[X]$ and testing irreducibility over $\mathbb{Q}_p$, splitting in $K_n$, and the discriminant identity above.
+
+Now let $F_n \subset \overline{\mathbb{Q}}$ be the global Galois splitting field of $Q_n \cdot \prod_{j=1}^n H_j$ over $\mathbb{Q}$, equipped with compatible $p$-adic places $\mathfrak{P}_1 \mid \mathfrak{P}_2 \mid \cdots \mid \mathfrak{P}_n$. Every $H_j$ for $j \le n$ already splits in $K_n$, so the completion $\mathbb{Q}_p F_n$ remains $K_n$. At the same time, every $\beta_j$ ($1 \le j \le n$) and all of its conjugates belong to $\mathcal{O}_{F_n}$.
+
+Finally, compute a $\mathbb{Z}$-basis $w_1, \dots, w_{D_n}$ of $\mathcal{O}_{F_n}$, and factor a defining polynomial of $F_n$ over $\mathbb{Q}_p$ to high enough Hensel precision to identify the decomposition group $G_n = D_{\mathfrak{P}_n}$ and the integer matrices $(e_{\sigma,\ell,a}) \in \mathrm{GL}_{D_n}(\mathbb{Z})$. The ring $\mathcal{O}_{F_n}$ is dense in $K_n$, and the condition $\det M_n \neq 0$ defines a nonempty open subset. A finite search over $\mathcal{O}_{F_n}$ therefore produces a normal basis generator $\eta_n \in \mathcal{O}_{F_n}$ with $\det M_n \neq 0$, uniformly in $p$.
+\end{proof}
+
+
+\begin{remark}[Algebraic Coordinates and Galois Closure]\label{rem:2-3}
+In \cite[\S4]{Mar14}, the decomposition functions of $E_p$ on $K_n = \mathbb{Q}_p(\beta_n)$ are inverted over the Galois conjugates $\sigma(\beta_n)$ and evaluated at powers $\beta_n^j$ prior to applying $p$-adic Schanuel. The coordinates of a conjugate $\sigma(\beta_n)$ in the power basis $\{1, \beta_n, \dots, \beta_n^{d_n-1}\}$ are algebraic (from the inverse Vandermonde matrix of conjugates), yet they need not be rational whenever $\mathbb{Q}(\beta_n)/\mathbb{Q}$ fails to be Galois. That non-rationality obstructs the $\mathbb{Q}$-linear independence count over $K_n$. In Section 3 we avoid this issue by working in a $\mathbb{Z}$-basis $\{w_1, \dots, w_{D_n}\}$ of the $G_n$-stable lattice $\mathcal{O}_{F_n}$ and applying natural irrationalities $\mathbb{Q}_p \otimes_{L_{0,n}} F_n \xrightarrow{\sim} K_n$.
+\end{remark}
+
+
+\begin{lemma}[Self-Contained Adjugate Desingularization and Nakayama Certificate]\label{lem:2-4}
+Let $K$ be a complete non-Archimedean valued field of characteristic $0$ with a nontrivial rank-one valuation and valuation ring $\mathcal{O}_K$. Let $E \subseteq K$ be a subfield, and let $N \ge 1$, $k \ge 0$. Suppose $y_1, \dots, y_k$ are analytic functions on $\mathcal{O}_K^N$, and let $\mathcal{A}$ be the ring of $K$-analytic functions on $\mathcal{O}_K^N$ of the form $F_P(x) = P(x_1, \dots, x_N, y_1(x), \dots, y_k(x))$ with $P \in E[X_1, \dots, X_N, Y_1, \dots, Y_k]$. Assume that every partial derivative $\partial y_j / \partial x_i$ lies in $\mathcal{A}$, so that $\mathcal{A}$ is closed under $\partial / \partial x_1, \dots, \partial / \partial x_N$.
+\begin{enumerate}
+\item (Isolated-point desingularization.) Suppose $a \in \mathcal{O}_K^N$ is an isolated zero of a finite system $F_{P_1}(x) = \dots = F_{P_q}(x) = 0$ with $P_\ell \in E[X, Y]$. Then there exist $Q_1, \dots, Q_N \in E[X, Y]$ vanishing at $(a, y(a))$ such that $\det(\partial F_{Q_i} / \partial x_j)(a) \neq 0$.
+\item (Nakayama prime-ideal certificate.) Suppose $a \in \mathcal{O}_K^N$ satisfies $F_{P_1}(a) = \dots = F_{P_q}(a) = 0$ and is a nonsingular zero of $(F_{Q_1}, \dots, F_{Q_N})$ for some $Q_i \in E[X, Y]$. Let
+\[
+  I := \{h \in E[X_1, \dots, X_N, Y_1, \dots, Y_k] : h(a, y(a)) = 0\}
+\]
+be the prime evaluation ideal, and assume $\operatorname{trdeg}_E \operatorname{Frac}(E[X, Y]/I) \ge k$. Then $\operatorname{ht}(I) = N$. Furthermore, there exist $R \in E[X, Y] \setminus I$ and polynomials $A_{\ell, j} \in E[X, Y]$ ($1 \le \ell \le q$, $1 \le j \le N$) such that
+\[
+  R \cdot P_\ell = \sum_{j=1}^{N} A_{\ell, j} Q_j \qquad \text{in } E[X, Y] \quad (1 \le \ell \le q).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Choose polynomials $Q_1, \dots, Q_r \in E[X, Y]$ with $F_{Q_i}(a) = 0$ such that the Jacobian matrix $(\partial F_{Q_i} / \partial x_j)(a)$ achieves the largest possible rank $r \le N$. Suppose towards a contradiction that $r < N$. After relabeling the variables, the leading $r \times r$ minor
+\[
+  M(x) := \det\!\left(\frac{\partial F_{Q_i}}{\partial x_j}\right)_{1 \le i, j \le r} \in \mathcal{A}
+\]
+does not vanish at $a$. By the non-Archimedean implicit function theorem over $K$, there is a small open polydisk $U_0$ around $a$ on which the common zero set $\{x \in U_0 : F_{Q_1}(x) = \dots = F_{Q_r}(x) = 0\}$ is an analytic graph $x_i = \varphi_i(x_{r+1}, \dots, x_N)$ for $1 \le i \le r$.
+
+Write $x' := (x_{r+1}, \dots, x_N)$ and fix a free index $t$ with $r < t \le N$. Differentiate the identity $F_{Q_i}(\varphi(x'), x') \equiv 0$ with respect to $x_t$ and apply Cramer's rule. We get
+\[
+  M \cdot \frac{\partial \varphi_i}{\partial x_t} = \sum_{s=1}^{r} C_{i, s} \left(-\frac{\partial F_{Q_s}}{\partial x_t}\right) \in \mathcal{A},
+\]
+where $C_{i, s} := (\operatorname{adj} J)_{i, s} \in \mathcal{A}$ is the $(i, s)$-entry of the adjugate of $J := (\partial F_{Q_a}/\partial x_b)_{1\le a,b\le r}$, namely its $(s, i)$-cofactor. Now define the tangential differential operator
+\[
+  D_t := M \cdot \frac{\partial}{\partial x_t} - \sum_{i, s = 1}^{r} C_{i, s} \frac{\partial F_{Q_s}}{\partial x_t} \frac{\partial}{\partial x_i}.
+\]
+Then $D_t$ maps $\mathcal{A}$ into $\mathcal{A}$. Along the graph, it obeys
+\[
+  (D_t F)(\varphi(x'), x') = M(\varphi(x'), x') \cdot \frac{\partial}{\partial x_t} \big(F(\varphi(x'), x')\big).
+\]
+
+Let $F \in \mathcal{A}$ be any function with $F(a) = 0$. By maximality of $r$, the differential $dF(a)$ lies in the $K$-linear span of $dF_{Q_1}(a), \dots, dF_{Q_r}(a)$. Each of those differentials vanishes on the tangent space to the graph at $a$, so $(D_t F)(a) = 0$. Now $M$ is a unit on $U_0$, and each $F_{P_\ell}$ vanishes at $a$. By induction on $m$ using the iterated operators $D_{t_1} \cdots D_{t_m}$, every partial derivative of $F_{P_\ell}(\varphi(x'), x')$ of order $m \ge 0$ vanishes at $a' := (a_{r+1}, \dots, a_N)$. Because $\operatorname{char}(K) = 0$ and $F_{P_\ell}(\varphi(x'), x')$ is analytic near $a'$, it must vanish identically near $a'$ for every $\ell = 1, \dots, q$. When $N - r \ge 1$, this contradicts the hypothesis that $a$ is an isolated zero of $(F_{P_1}, \dots, F_{P_q})$. Hence $r = N$.
+
+(2) By the chain rule applied to $F_{Q_i}(x) = Q_i(x, y(x))$, the $N \times (N + k)$ algebraic Jacobian matrix $[\partial Q_i/\partial X_j \mid \partial Q_i/\partial Y_m]$ has rank $N$ at $(a, y(a))$. Consider the regular local ring $R_I := E[X, Y]_I$, with maximal ideal $\mathfrak{m}_I = I R_I$ and residue field $\kappa(I) = \operatorname{Frac}(E[X, Y]/I)$. The classes of $Q_1, \dots, Q_N \in \mathfrak{m}_I$ are linearly independent over $\kappa(I)$ inside $\mathfrak{m}_I / \mathfrak{m}_I^2$. Therefore
+\[
+  \operatorname{ht}(I) = \dim R_I = \dim_{\kappa(I)}(\mathfrak{m}_I/\mathfrak{m}_I^2) \ge N.
+\]
+
+In the opposite direction, our transcendence hypothesis $\operatorname{trdeg}_E \kappa(I) \ge k$ gives
+\[
+  \operatorname{ht}(I) = (N + k) - \operatorname{trdeg}_E \kappa(I) \le N.
+\]
+Thus equality holds throughout, and $Q_1, \dots, Q_N$ span $\mathfrak{m}_I/\mathfrak{m}_I^2$. Nakayama's lemma implies that $\mathfrak{m}_I = (Q_1, \dots, Q_N) R_I$. Since every $P_\ell$ belongs to $I \subseteq \mathfrak{m}_I$, we may clear a single common denominator $R \in E[X, Y] \setminus I$ to obtain $R P_\ell = \sum_{j=1}^N A_{\ell, j} Q_j$ in $E[X, Y]$ for all $1 \le \ell \le q$.
+\end{proof}
+
+
+
+\section{Proof of Theorem 1: Unconditional Decidability of All \texorpdfstring{$p$}{p}-Adic Number Fields on Their Full Convergence Disk}\label{sec:thm1}
+
+
+\begin{maintheorem}[All $p$-Adic Number Fields with Full Convergence-Disk Exponential and Logarithm]\label{thm:1}
+Let $p$ be a prime and let $K/\mathbb{Q}_p$ be any finite extension. Then the first-order theory
+\[
+  \operatorname{Th}\!\big(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K}\big)
+\]
+is decidable. Moreover, in Mariaule's $p$-adic exponential-trigonometric expansion $\mathcal{L}_{p,\mathrm{EC}}$ of $(\mathbb{Z}_p, +, -, \cdot, 0, 1, E_p)$ \cite{Mar13,Mar14,Mar17} built from the computable tower of Lemma 2.2, the theory $\operatorname{Th}(\mathbb{Z}_{p,\mathrm{EC}})$ is effectively strongly model-complete and decidable, admits an effective first-order interpretation of $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$, and the resulting decision algorithms for $\operatorname{Th}(\mathbb{Q}_p, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}}, \log_p|_{1+\mathfrak{m}_{\mathbb{Q}_p}})$ and $\operatorname{Th}(\mathbb{Z}_p, +, -, \cdot, 0, 1, E_p)$ are \textbf{uniformly computable in the input prime $p \ge 2$}.
+
+\end{maintheorem}
+
+\begin{proof}
+The proof has three parts. We first interpret $K$ inside $\mathbb{Z}_{p,\mathrm{EC}}$, then verify uniform effective strong model-completeness of $\mathbb{Z}_{p,\mathrm{EC}}$, and finally construct a uniform existential semi-decision procedure.
+
+\emph{Interpretation of $(K, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ in $\mathbb{Z}_{p,\mathrm{EC}}$.}
+Let $d = [K : \mathbb{Q}_p]$, and pick a level $N \ge d$ from Lemma 2.2 so that $K \subseteq K_N = \mathbb{Q}_p(\beta_N)$. Here $\deg H_N = d_N$, $\mathcal{O}_{K_N} = \mathbb{Z}_p[\beta_N]$ with $\beta_N \in \mathcal{O}_{F_N}$, and $F_N / \mathbb{Q}$ is the global Galois splitting field with $L_0 := F_N \cap \mathbb{Q}_p$. Set $H := \operatorname{Gal}(K_N / K) \le G_N$. Because $\mathbb{Q}_p F_N^H = K$ for the fixed field $F_N^H \subseteq K \cap F_N$, the intersection $\mathcal{O}_{F_N} \cap K$ is already dense in $\mathcal{O}_K$ without changing the tower $\{K_n\}$. A finite search over $\mathbb{Z}$-linear combinations in $\mathcal{O}_{F_N^H}$ therefore finds a $\mathbb{Z}_p$-integral basis $\omega_1, \dots, \omega_d \in \mathcal{O}_K \cap \mathcal{O}_{F_N}$ of $\mathcal{O}_K$.
+
+We represent elements of $K$ by fraction pairs $(u, v) \in \mathcal{O}_K \times (\mathbb{Z}_p \setminus \{0\})$, identifying $\mathcal{O}_K$ with $\mathbb{Z}_p^d$ via $\omega_1, \dots, \omega_d$. The multiplication constants of $\omega_1, \dots, \omega_d$, as well as their coordinates in the basis $1, \beta_N, \dots, \beta_N^{d_N - 1}$, are fixed by $G_N$. They therefore lie in $\mathbb{Z}_p \cap F_N = \mathcal{O}_{L_0, (\mathfrak{p}_0)}$, where $\mathfrak{p}_0 = \mathfrak{P}_N \cap L_0$. Each algebraic element $\alpha \in \mathbb{Z}_p \cap L_0$ is uniquely existentially defined in $\mathbb{Z}_p$ by its minimal polynomial over $\mathbb{Z}$ together with an isolating Hensel congruence $x = a + p^h z$ ($z \in \mathbb{Z}_p$). This gives an effective interpretation of $(K, +, -, \cdot, 0, 1)$ in $(\mathbb{Z}_p, +, -, \cdot, 0, 1)$.
+
+By Lemma 2.1(2)--(3), both $\exp_p|_{\mathcal{D}_K}$ and $\log_p|_{1+\mathfrak{m}_K}$ are $0$-definable in $(K, +, \cdot, E_p|_{\mathcal{O}_K})$. In Mariaule's language $\mathcal{L}_{p,\mathrm{EC}} = \{+, -, \cdot, 0, 1, \{P_m\}_{m \ge 2}, E_p, \{c_{i,j,n}\}\}$ (\cite[\S4]{Mar14}; \cite[\S4]{Mar17}) built on the tower $\{K_n = \mathbb{Q}_p(\beta_n), H_n\}$ of Lemma 2.2, the coordinate functions satisfy
+\[
+  E_p(x \beta_n^j) = \sum_{i=0}^{d_n - 1} c_{i,j,n}(x) \beta_n^i \qquad (x \in \mathbb{Z}_p).
+\]
+Consequently, $E_p\!\left(\sum_{j=0}^{d_N-1} y_j \beta_N^j\right) = \prod_{j=0}^{d_N-1} E_p(y_j \beta_N^j)$ defines $E_p|_{\mathcal{O}_{K_N}}$, and hence $E_p|_{\mathcal{O}_K}$, inside $\mathbb{Z}_{p,\mathrm{EC}}$. Thus $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ is effectively interpretable in $\mathbb{Z}_{p,\mathrm{EC}}$.
+
+\emph{Uniform effective strong model-completeness of $\mathbb{Z}_{p,\mathrm{EC}}$.}
+By \cite[Theorem 9.5]{Mar17} (extending \cite{Mar13}), the theory $\operatorname{Th}(\mathbb{Z}_{p,\mathrm{EC}})$ is strongly model-complete for any tower $\{K_n, H_n, \beta_n\}$ satisfying \cite[\S4, p. 15]{Mar17}, and effectively so whenever the tower is computable. Lemma 2.2 supplies such a tower with $c_p = p$ for $p \ge 3$ and $c_2 = 4$ (\cite[\S9, p. 37]{Mar17}).
+
+Every constructive ingredient in \cite[pp. 20--21, Theorem 8.1, and \S9 through Theorem 9.5]{Mar17} is uniform in $p \ge 2$. First, Lemma 2.2 computes $Q_n$, $H_n$, and integral bases uniformly using the uniform decision procedure for $\operatorname{Th}(\mathbb{Q}_p, +, \cdot)$~\cite{AK65a,AK65b,AK66,Ers65}. Second, the scaled exponential $E_p(z) = \exp_p(c_p z)$ enjoys the uniform overconvergence margin
+\[
+  v_p(c_p) - \frac{1}{p-1} \ge \frac{1}{2} > \frac{1}{4} \qquad (p \ge 2),
+\]
+so the truncation orders and radius bounds in effective Weierstrass division and preparation are uniform in $(p, c_p)$. Third, the Newton-polyhedron decompositions, valuation tests, residue-field enumerations, and multivariate Hensel lifts in \cite[\S8--\S9]{Mar17} depend only on $p$, $c_p$, and the finite data of Lemma 2.2.
+
+Hence a single algorithm on input $(p, \varphi)$ transforms $\varphi$ (and likewise $\neg \varphi$) into an equivalent existential $\mathcal{L}_{p,\mathrm{EC}}$-sentence. It therefore suffices to build a semi-algorithm, uniform in $p$, that accepts an existential $\mathcal{L}_{p,\mathrm{EC}}$-sentence $\phi$ if and only if $\mathbb{Z}_{p,\mathrm{EC}} \models \phi$. This gives an unconditional proof of \cite[Theorem 4.3]{Mar14} from \cite[Theorem 9.5]{Mar17} and \cite[Theorem A]{OAI382} while bypassing the coordinate obstruction of Remark 2.3.
+
+\emph{Uniform existential semi-decision procedure.}
+Let $\phi$ be an existential $\mathcal{L}_{p,\mathrm{EC}}$-sentence, and let $N \ge 1$ be the largest tower index occurring in $\phi$ (setting $N = 1$ if none occurs). Replace each positive power predicate $P_m(f)$ by $\exists u\,(f = u^m)$. Replace each negated predicate $\neg P_m(f)$ by $f \neq 0$ together with the finite disjunction of $\exists u\,(f = p^a u_r u^m)$ over all pairs $(a, u_r)$ with $0 \le a < m$ and computable coset representatives $u_r \in \mathbb{Z} \setminus p\mathbb{Z}$ of $\mathbb{Z}_p^\times / (\mathbb{Z}_p^\times)^m$, omitting the trivial coset where $a = 0$ and $u_r \in (\mathbb{Z}_p^\times)^m$ (recall that $0 \in P_m$ in \cite{Mar17}).
+
+Introduce fresh variables to unnest all occurrences of $E_p$ and $c_{i,j,n}$ ($n \le N$) so that they are applied only to single variables $x_1, \dots, x_m \in \mathbb{Z}_p$. Putting the matrix into disjunctive normal form reduces $\phi$ to a finite disjunction of sentences of the shape
+\[
+  \psi \;\equiv\; \exists x \in \mathbb{Z}_p^m \;\exists z \in \mathbb{Z}_p^r \; \left( \bigwedge_{\ell=1}^{q} F_{P_\ell}(x, z) = 0 \;\land\; \bigwedge_{j=1}^{s} F_{R_j}(x, z) \neq 0 \right),
+\]
+where $z = (z_1, \dots, z_r)$ are purely algebraic variables and each $F_H(x, z)$ is an integer polynomial in $x$, $z$, $E_p(x_i)$, and $\{c_{i',j',n}(x_i) : n \le N\}$.
+
+From Lemma 2.2, we have the global Galois splitting field $F_N \subset K_N$ of $Q_N \cdot \prod_{j=1}^N H_j$ over $\mathbb{Q}$, its degree $D_N = [F_N : \mathbb{Q}]$, the local Galois group $G_N = \operatorname{Gal}(K_N/\mathbb{Q}_p) = D_{\mathfrak{P}_N}$, and $L_0 = F_N \cap \mathbb{Q}_p = F_N^{G_N}$. Fix the global $\mathbb{Z}$-basis $w_1, \dots, w_{D_N}$ of $\mathcal{O}_{F_N}$ with integer Galois matrices $\sigma(w_\ell) = \sum_{a=1}^{D_N} e_{\sigma,\ell,a} w_a$, and write $e_b = \beta_N^{b-1} \in \mathcal{O}_{F_N}$ ($1 \le b \le d_N$) for the $\mathbb{Z}_p$-basis of $\mathcal{O}_{K_N}$. Since $\beta_n \in \mathcal{O}_{F_N}$ for all $n \le N$, every conjugate $\sigma(\beta_n^j)$ ($\sigma \in G_n$) belongs to $\mathcal{O}_{F_N} = \bigoplus_{\ell=1}^{D_N} \mathbb{Z} w_\ell$. Define
+\[
+  Y_{i,\ell}(x_i) := E_p(x_i w_\ell) \in 1 + c_p \mathcal{O}_{K_N} \subset 1 + \mathcal{D}_{K_N} \qquad (1 \le i \le m, \; 1 \le \ell \le D_N).
+\]
+Every $E_p(x_i)$ and every $E_p(x_i \sigma(\beta_n^j))$ ($n \le N$) is then a Laurent monomial in $\{Y_{i,\ell}(x_i)\}$ with integer exponents. Inverting the conjugate Vandermonde matrices over $F_N$ \cite[\S4, eq. ($*$)]{Mar14} expresses each $c_{i',j',n}(x_i)$ as an $F_N$-linear combination of these monomials. For every $\sigma \in G_N$ and $x \in \mathbb{Z}_p$, we also have
+\[
+  \sigma\big(Y_{i,\ell}(x)\big) = E_p(x \sigma(w_\ell)) = \prod_{a=1}^{D_N} Y_{i, a}(x)^{e_{\sigma, \ell, a}},
+\]
+which is again a Laurent monomial in $\{Y_{i, a}(x)\}$ with integer exponents $e_{\sigma, \ell, a} \in \mathbb{Z}$. Clear nonzero $F_N$-denominators and multiply by suitable unit monomials $Y^\alpha$. Every condition $F_{P_\ell} = 0$ and $F_{R_j} \neq 0$ becomes a polynomial condition over $\mathcal{O}_{F_N}$ in the variables $(x, z, \{Y_{i,\ell}\})$.
+
+We now branch in parallel over all chains (including the empty chain, where $k = m$) of nontrivial $L_0$-linear relations among $x_1, \dots, x_m \in \mathbb{Z}_p$. The ring $\mathcal{O}_{L_0, (\mathfrak{p}_0)} := L_0 \cap \mathbb{Z}_p$ is a computable discrete valuation ring with uniformizer $p$. Given any nontrivial relation $\sum_{i=1}^m \lambda_i x_i = 0$ over $L_0$, scale the coefficients into $\mathcal{O}_{L_0, (\mathfrak{p}_0)}$ so that $\min_i v_p(\lambda_i) = 0$. Pick an index $j_0$ with $\lambda_{j_0} \in \mathcal{O}_{L_0, (\mathfrak{p}_0)}^\times \subset \mathbb{Z}_p^\times$, and solve for $x_{j_0}$:
+\[
+  x_{j_0} = -\sum_{i \neq j_0} \mu_i x_i \in \mathbb{Z}_p, \qquad \mu_i := \frac{\lambda_i}{\lambda_{j_0}} \in \mathcal{O}_{L_0, (\mathfrak{p}_0)} \subset L_0.
+\]
+Since $L_0 \subseteq F_N$, each product $\mu_i w_\ell$ lies in $F_N = \bigoplus_{a=1}^{D_N} \mathbb{Q} w_a$. Choose a positive integer $m_0 \ge 1$ (which may be divisible by $p$ if $p$ splits in $L_0$) such that $m_0 \mu_i w_\ell = \sum_{a=1}^{D_N} c_{i,\ell,a} w_a$ with $c_{i,\ell,a} \in \mathbb{Z}$ for all $i \neq j_0$ and all $\ell$. Then
+\[
+  Y_{j_0, \ell}(x_{j_0})^{m_0} \prod_{\substack{i \neq j_0, \, a \\ c_{i,\ell,a} > 0}} Y_{i, a}(x_i)^{c_{i,\ell,a}} = \prod_{\substack{i \neq j_0, \, a \\ c_{i,\ell,a} < 0}} Y_{i, a}(x_i)^{-c_{i,\ell,a}} \qquad (1 \le \ell \le D_N).
+\]
+By Lemma 2.1(1), the group $1 + \mathcal{D}_p$ is torsion-free for every $m_0 \ge 1$. For each eliminated $Y_{j_0, \ell} \in 1 + c_p \mathcal{O}_{K_N}$, introduce new algebraic variables $z_{\ell, 1}, \dots, z_{\ell, d_N} \in \mathbb{Z}_p$ via
+\[
+  Y_{j_0, \ell} = 1 + c_p \sum_{b=1}^{d_N} z_{\ell, b} e_b,
+\]
+and adjoin the $m_0$-th power relation above. Over $\mathbb{Z}_p$, this substitution is logically equivalent and reduces the number of exponential variables by one. After each elimination, clear scalar denominators from $F_N$ so that all coefficients remain in $\mathcal{O}_{F_N}$, even if some $\mu_i$ has negative valuation at primes of $L_0$ above $p$ other than $\mathfrak{p}_0$.
+
+Now suppose $\mathbb{Z}_p \models \psi$. Select a branch attaining the minimal $L_0$-rank
+\[
+  k = \dim_{L_0} \operatorname{span}_{L_0}\{x_1, \dots, x_m\} \ge 0
+\]
+over all solutions of $\psi$, with remaining exponential variables $x_1, \dots, x_k$ and algebraic variables $z_1, \dots, z_{r'}$ in $\mathbb{Z}_p$. By the minimality of $k$, the coordinates $x_1, \dots, x_k$ are $L_0$-linearly independent at every solution on this branch.
+
+If $k + r' = 0$, the matrix is quantifier-free and can be checked directly in $\mathcal{O}_{F_N}$. Assume $k + r' \ge 1$. Form the $F_N$-Laurent differential ring
+\[
+  \mathcal{R} := F_N\big[X_1,\dots,X_k, Z_1,\dots,Z_{r'}, \{Y_{i,\ell}, Y_{i,\ell}^{-1}\}\big]
+\]
+of analytic functions on $\mathbb{Z}_p^{k+r'}$, and let $\mathcal{R}_{\mathbb{Q}_p} \subset \mathcal{R}$ denote the subring of functions taking values in $\mathbb{Q}_p$ on $\mathbb{Z}_p^{k+r'}$.
+
+Because $e_1, \dots, e_{d_N} \in \mathcal{O}_{F_N}$ is a $\mathbb{Q}_p$-basis of $K_N$, the coordinate projections of any $F \in \mathcal{R}$ are $F_N$-linear combinations of its conjugates $F^\sigma$, and hence stay inside $\mathcal{R}$ via $\sigma(Y_{i,\ell}) = \prod_a Y_{i,a}^{e_{\sigma,\ell,a}}$. Each equation $F_{P_\ell} = 0$ therefore splits into $d_N$ scalar equations in $\mathcal{R}_{\mathbb{Q}_p}$. Notice that $\mathcal{R}_{\mathbb{Q}_p}$ contains $\mathbb{Z}$ and all coordinate functions. It is also closed under $\partial / \partial x_i$ and $\partial / \partial z_j$, since $\partial Y_{i,\ell}/\partial x_i = c_p w_\ell Y_{i,\ell} \in \mathcal{R}$ and partial derivatives of $\mathbb{Q}_p$-valued analytic functions on $\mathbb{Z}_p^{k+r'}$ are again $\mathbb{Q}_p$-valued.
+
+Among all solutions $(a, b) \in \mathbb{Z}_p^{k+r'}$ on this branch with $\bigwedge_j F_{R_j}(a, b) \neq 0$, and all finite tuples $F_{Q_1}, \dots, F_{Q_t} \in \mathcal{R}_{\mathbb{Q}_p}$ vanishing at $(a, b)$, pick one maximizing the Jacobian rank $t := \operatorname{rk}(\partial F_{Q_i}/\partial (x, z))(a, b) \le k + r'$. We claim that $t = k + r'$. Suppose instead that $t < k + r'$. Apply Lemma 2.4(1) to $\mathcal{R}_{\mathbb{Q}_p}$ over $\mathbb{Q}_p$. Every scalar component of every $F_{P_\ell}$ vanishes identically on a $(k + r' - t)$-dimensional analytic graph $\varphi$ through $(a, b)$ inside a neighborhood $U_0$ of $(a, b)$ where $\bigwedge_j F_{R_j} \neq 0$. Write $u_1, \dots, u_{k+r'}$ for the coordinate functions $X_1, \dots, X_k, Z_1, \dots, Z_{r'}$ on $\mathbb{Z}_p^{k+r'}$. Choose integers $c_1, \dots, c_{k+r'-t} \in \mathbb{Z}$ for the $k + r' - t$ free coordinates $u_{i_1}, \dots, u_{i_{k+r'-t}}$ close enough to $(a, b)$ that the resulting point $(a^*, b^*) \in \mathbb{Z}_p^{k+r'}$ remains in $U_0$. Then $(a^*, b^*)$ is a solution on the same branch with $\bigwedge_j F_{R_j}(a^*, b^*) \neq 0$, and adjoining the linear functions $u_{i_\nu} - c_\nu \in \mathcal{R}_{\mathbb{Q}_p}$ raises the Jacobian rank strictly above $t$. This contradicts the maximality of $t$, so $t = k + r'$.
+
+Clear scalar and $Y$-monomial denominators to obtain polynomials $Q_1, \dots, Q_{k+r'} \in \mathcal{O}_{F_N}[X, Z, Y]$ for which $(a, b) \in \mathbb{Z}_p^{k+r'}$ is a nonsingular zero of $(F_{Q_1}, \dots, F_{Q_{k+r'}})$ satisfying $\bigwedge_j F_{R_j}(a, b) \neq 0$. Define the evaluation prime ideal
+\[
+  I := \left\{ h \in F_N\big[X_1,\dots,X_k, Z_1,\dots,Z_{r'}, \{Y_{i,\ell}\}_{1\le i\le k,\, 1\le \ell\le D_N}\big] : h\big(a, b, \{Y_{i,\ell}(a_i)\}\big) = 0 \right\}.
+\]
+Because $F_N / L_0$ is Galois with $F_N \cap \mathbb{Q}_p = L_0$, the theorem of natural irrationalities gives an isomorphism $\mathbb{Q}_p \otimes_{L_0} F_N \xrightarrow{\sim} \mathbb{Q}_p F_N = K_N$. Consequently, the $L_0$-linear independence of $a_1, \dots, a_k \in \mathbb{Z}_p$ lifts to $F_N$-linear independence in $K_N$. Since $\{w_1, \dots, w_{D_N}\}$ is a $\mathbb{Q}$-basis of $F_N$, the $k D_N$ products $\{c_p a_i w_\ell\} \subset \mathcal{D}_p$ are linearly independent over $\mathbb{Q}$. The $p$-adic Schanuel theorem \cite[Theorem A]{OAI382} therefore yields
+\[
+  \operatorname{trdeg}_{F_N} \operatorname{Frac}(F_N[X, Z, Y]/I) = \operatorname{trdeg}_{\mathbb{Q}} F_N\big(a, b, \{Y_{i,\ell}(a_i)\}\big) \ge k D_N.
+\]
+Apply Lemma 2.4(2) with $E = F_N$, $N_{\mathrm{var}} = k + r'$, and $k_{\mathrm{exp}} = k D_N$; we obtain $\operatorname{ht}(I) = k + r'$. For each $\sigma \in G_N$, let $Q_m^\sigma \in \mathcal{O}_{F_N}[X, Z, Y, Y^{-1}]$ act by $\sigma$ on coefficients in $\mathcal{O}_{F_N}$ and send $Y_{i,\ell}$ to $\prod_a Y_{i,a}^{e_{\sigma,\ell,a}}$. Pick a monomial $Y^{\beta_{\sigma,m}}$ that clears negative powers, so $Y^{\beta_{\sigma,m}} Q_m^\sigma \in I$. Clearing denominators into $\mathcal{O}_{F_N}$ produces $R \in \mathcal{O}_{F_N}[X, Z, Y] \setminus I$ and polynomials $T_{\ell, j}, U_{\sigma, m, j} \in \mathcal{O}_{F_N}[X, Z, Y]$ such that
+\[
+  R \cdot P_\ell = \sum_{j=1}^{k+r'} T_{\ell, j} Q_j \quad (1 \le \ell \le q), \qquad R \cdot Y^{\beta_{\sigma,m}} Q_m^\sigma = \sum_{j=1}^{k+r'} U_{\sigma, m, j} Q_j \quad (\sigma \in G_N, \; 1 \le m \le k+r').
+\]
+
+We are ready to specify the semi-algorithm. Dovetail over all branches, all tuples $(R, Q_1, \dots, \allowbreak Q_{k+r'}, T_{\ell,j}, \allowbreak U_{\sigma,m,j}, \beta_{\sigma,m})$ over $\mathcal{O}_{F_N}[X, Z, Y]$ obeying the two polynomial identities above, all integer approximations $(\tilde{a}, \tilde{b}) \in \mathbb{Z}^{k+r'}$, all integers $t \ge 1$, and all precisions $M \ge 1$. Including $M$ in the dovetail ensures that a vanishing determinant can never stall the search. Since $Q_m, R, R_j \in \mathcal{O}_{F_N}[X, Z, Y]$ and $Y_{i,\ell} \in \allowbreak \mathcal{O}_{K_N}\langle X_i\rangle$, every power series coefficient of $F_Q, F_R$, and $F_{R_j}$ lies in $\mathcal{O}_{K_N}$. At precision $M$, run three checks:
+\begin{enumerate}
+\item \emph{Analytic Hensel lifting in $\mathcal{O}_{K_N}^{k+r'}$.} Compute $\det J_{F_Q}(\tilde{a}, \tilde{b}) \bmod p^M$ and extract its valuation $h := v_p(\det J_{F_Q}(\tilde{a}, \tilde{b}))$, using the convention $\det = 1$ and $\min = +\infty$ when the tuple is empty. Check that $h < M$, $M > 2 h + t$, and $\min_m v_p(F_{Q_m}(\tilde{a}, \tilde{b})) > 2 h + t$. By multivariate Hensel's lemma, these inequalities certify a unique zero $(a, b) \in \mathcal{O}_{K_N}^{k+r'}$ of $F_Q = 0$ in the ball $B_{\mathcal{O}_{K_N}}((\tilde{a}, \tilde{b}), \rho)$ of radius $\rho := h + t$.
+\item \emph{$1$-Lipschitz nonvanishing.} Check that $v_p(F_R(\tilde{a}, \tilde{b})) < \rho$ and $v_p(F_{R_j}(\tilde{a}, \tilde{b})) < \rho$ for every $j$. Because power series with coefficients in $\mathcal{O}_{K_N}$ are $1$-Lipschitz on $\mathcal{O}_{K_N}^{k+r'}$, this forces $F_R(a, b) \neq 0$ and $F_{R_j}(a, b) \neq 0$.
+\item \emph{Galois descent to $\mathbb{Z}_p^{k+r'}$.} We know $F_Q(a, b) = 0$, $F_R(a, b) \neq 0$, and $Y_{i,\ell}(a_i) \in 1 + \mathcal{D}_{K_N} \subset K_N^\times$. The conjugate identities therefore imply $F_{Q_m^\sigma}(a, b) = 0$ for every $\sigma \in G_N$ and every $m$. By continuity of $\sigma$, we have
+\[
+  \sigma^{-1}\big(F_{Q_m^\sigma}(u, v)\big) = F_{Q_m}\big(\sigma^{-1}(u), \sigma^{-1}(v)\big) \qquad \big((u, v) \in \mathcal{O}_{K_N}^{k+r'}\big).
+\]
+Since $\sigma^{-1}$ fixes $(\tilde{a}, \tilde{b}) \in \mathbb{Z}^{k+r'}$ and preserves $v_p$, the point $(\sigma^{-1}(a), \sigma^{-1}(b))$ is also a zero of $F_Q = 0$ inside $B_{\mathcal{O}_{K_N}}((\tilde{a}, \tilde{b}), \rho)$. Uniqueness of the Hensel root forces $(\sigma^{-1}(a), \sigma^{-1}(b)) = (a, b)$ for all $\sigma \in G_N$. Hence $(a, b) \in (\mathcal{O}_{K_N}^{G_N})^{k+r'} = \mathbb{Z}_p^{k+r'}$, and the identity $R P_\ell = \sum_j T_{\ell,j} Q_j$ yields $F_{P_\ell}(a, b) = 0$.
+\end{enumerate}
+
+If $\mathbb{Z}_p \models \phi$, then the density of $\mathbb{Z}^{k+r'}$ in $\mathbb{Z}_p^{k+r'}$ guarantees that some tuple on the minimal-rank branch passes all three checks, so the procedure halts. Conversely, soundness prevents halting when $\mathbb{Z}_p \not\models \phi$. Every ingredient (coset representatives for $\mathbb{Z}_p^\times / (\mathbb{Z}_p^\times)^m$, the tower of Lemma 2.2, arithmetic in $\mathcal{O}_{F_N}$, certificate search, and mod-$p^M$ Hensel verification) is uniform in $p$. Running this semi-algorithm in parallel on the existential equivalents of $\varphi$ and $\neg \varphi$ decides $\operatorname{Th}(\mathbb{Z}_{p,\mathrm{EC}})$ uniformly in $p$. By the interpretation established above, $\operatorname{Th}(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ is decidable for every finite extension $K/\mathbb{Q}_p$, and uniformly in $p \ge 2$ for $\mathbb{Q}_p$ and $(\mathbb{Z}_p, +, \cdot, E_p)$.
+\end{proof}
+
+
+
+\section{Proof of Theorem 2: Unconditional Decidability of \texorpdfstring{$(\mathbb{C}_p, +, \cdot, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$}{Cp} on the Full Maximal Open Convergence Disk}\label{sec:thm2}
+
+In his Manchester thesis \cite[Chapter 6]{Mar13}, Mariaule studied the valued $p$-adic exponential ring
+\[
+  \mathcal{O}_{p,\exp} := \big(\mathcal{O}_{\mathbb{C}_p}, +, -, \cdot, 0, 1, \mid, E_p\big),
+\]
+equipped with the valuation divisibility relation $x \mid y \iff v_p(x) \le v_p(y)$ on $\mathcal{O}_{\mathbb{C}_p}$ and $E_p(x) = \exp_p(c_p x)$ ($c_p = p$ for $p \ge 3$, $c_2 = 4$). Drawing on Lipshitz's separated rigid-subanalytic quantifier elimination \cite{Lip93} (cf.\ \cite{LR00,CL11}) and Rabinoff's tropical intersection bounds \cite{Rab12}, he showed that $\operatorname{Th}(\mathcal{O}_{p,\exp})$ is model-complete \cite[Theorem 6.2.11]{Mar13}, effectively model-complete \cite[Theorem 6.3.6]{Mar13}, and decidable assuming the $p$-adic Schanuel conjecture \cite[Theorem 6.4.2]{Mar13}.
+
+When Mariaule's effective model-completeness and algebraic-extension reduction \cite[Theorem 6.3.6 and Proposition 6.4.1]{Mar13} are paired with Theorem 1 (via \cite[Theorem A]{OAI382}) and the torsion-free interdefinability of Lemma 2.1(2), unconditional effective model-completeness and decidability follow not only for every closed subdisk $\mathcal{D}_{p,\gamma}$ ($\gamma \in \mathbb{Q}_{>1/(p-1)}$) but directly in the parameter-free language $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on the \textbf{entire full maximal open convergence disk} $\mathcal{D}_p = \{z \in \mathbb{C}_p : v_p(z) > 1/(p-1)\}$.
+
+
+\begin{maintheorem}[Unconditional Decidability of $\mathbb{C}_p$ on the Full Open Convergence Disk and All Closed Subdisks]\label{thm:2}
+Let $p$ be a prime.
+\begin{enumerate}
+\item The first-order theory of the algebraically closed $p$-adic exponential field on its full maximal open convergence disk,
+\[
+  \operatorname{Th}\!\big(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p}\big),
+\]
+is effectively model-complete (in the language expanded by the divisibility relation and totalized quotient/inversion) and \textbf{decidable}.
+\item For every rational number $\gamma > \frac{1}{p-1}$, the structure $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_{p,\gamma}})$ is effectively bi-interpretable with $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$. The graph definitions are quantifier-free in the language expanded by divisibility, including the direct full-to-closed formula $w = \exp_p|_{\mathcal{D}_p}(z) \iff (z \in \mathcal{D}_p \land w \in 1 + \mathcal{D}_p \land w^{p^N} = \exp_p|_{\mathcal{D}_{p,\gamma}}(p^N z)) \lor (z \notin \mathcal{D}_p \land w = 0)$ for any integer $N \ge \gamma$. In particular, its first-order theory is likewise effectively model-complete (in the expanded language) and \textbf{decidable}.
+
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+We first settle $\mathcal{O}_{p,\exp}$ in the ring language $\mathcal{L}_{p,\mathrm{ring}} := \{+, -, \cdot, 0, 1, \mid, E_p\}$ directly from Theorem 1. This bypasses \cite[Theorem 6.4.2]{Mar13}, which depended on \cite[\S4]{Mar14} (repaired in Remark 2.3) and on a boundary-inclusive form of $p$-adic Schanuel.
+
+By \cite[Theorem 6.3.6]{Mar13}, which is unconditional, the theory $\operatorname{Th}(\mathcal{O}_{p,\exp})$ is effectively model-complete. Any $\mathcal{L}_{p,\mathrm{ring}}$-sentence $\varphi$, as well as $\neg \varphi$, therefore converts effectively to an equivalent existential sentence $\Psi$. By \cite[Proposition 6.4.1]{Mar13} (cf.\ \cite[Corollary 6.4.3, pp. 116--117]{Mar13}), we have $\mathcal{O}_{p,\exp} \models \Psi$ if and only if $\mathcal{O}_{K_n,\exp} \models \Psi$ for some level $K_n$ of Lemma 2.2, where $\mathcal{O}_{K_n,\exp} := (\mathcal{O}_{K_n}, +, -, \cdot, 0, 1, \mid, E_p)$. On $\mathcal{O}_{K_n}$, divisibility $x \mid y$ is $0$-defined in $(K_n, +, \cdot)$ via Lemma 2.1(3) by
+\[
+  x \mid y \;\iff\; (x = 0 \land y = 0) \;\lor\; (x \neq 0 \land y/x \in \mathcal{O}_{K_n}).
+\]
+Theorem 1, which applies \cite[Theorem A]{OAI382} strictly inside $\mathcal{D}_p$, decides $\operatorname{Th}(\mathcal{O}_{K_n,\exp})$ uniformly in $n$. Checking $\mathcal{O}_{K_n,\exp} \models \Psi$ for $n = 1, 2, \dots$ in parallel with the same search for $\neg \varphi$ decides $\operatorname{Th}(\mathcal{O}_{p,\exp})$.
+
+Next, fix $\gamma = a/b > \frac{1}{p-1}$ with $a, b \in \mathbb{Z}_{>0}$ and $\gcd(a, b) = 1$. Set
+\[
+  \mathcal{C}_p := (\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p}), \qquad
+  \mathcal{C}_{p,\gamma} := (\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_{p,\gamma}}).
+\]
+We construct an effective existential and co-existential bi-interpretation between $\mathcal{O}_{p,\exp}$ and each of $\mathcal{C}_p$ and $\mathcal{C}_{p,\gamma}$.
+
+Represent elements of $\mathbb{C}_p$ inside $\mathcal{O}_{p,\exp}$ by fractions $u/v$ with $(u, v) \in \mathcal{O}_{\mathbb{C}_p} \times (\mathcal{O}_{\mathbb{C}_p} \setminus \{0\})$ modulo $u_1 v_2 = u_2 v_1$. In these coordinates, $u/v \in \mathcal{O}_{\mathbb{C}_p}$ is simply $v \mid u$, while $u/v \in \mathfrak{m}_{\mathbb{C}_p}$ is $v \mid u \land \neg(u \mid v)$. Both formulas are quantifier-free in $\mathcal{L}_{p,\mathrm{ring}}$. Whenever $v \mid u$, the quotient $u/v$ has a unique integral representative $z \in \mathcal{O}_{\mathbb{C}_p}$ obeying $v z = u$, and similarly for $w = u'/v'$. By Lemma 2.1(2), the exponential graph on $\mathcal{O}_{\mathbb{C}_p}$ is quantifier-free definable in $\mathcal{L}_{p,\mathrm{ring}}$ on both disks. On $\mathcal{D}_p$, the condition $z \in \mathcal{D}_p \iff z^{p-1} \in p \mathfrak{m}_{\mathbb{C}_p}$ translates to $(p v^{p-1} \mid u^{p-1}) \land \neg(u^{p-1} \mid p v^{p-1})$, and $w = \exp_p|_{\mathcal{D}_p}(z)$ reads
+\[
+  \big(z \in \mathcal{D}_p \land w \in 1 + \mathcal{D}_p \land w^{c_p} = E_p(z)\big) \;\lor\; \big(z \notin \mathcal{D}_p \land w = 0\big).
+\]
+On $\mathcal{D}_{p,\gamma}$, membership is $p^a \mid z^b$ on $\mathcal{O}_{\mathbb{C}_p}$, so $w = \exp_p|_{\mathcal{D}_{p,\gamma}}(z)$ reads
+\[
+  \big(z \in \mathcal{D}_{p,\gamma} \land w \in 1 + \mathcal{D}_p \land w^{c_p} = E_p(z)\big) \;\lor\; \big(z \notin \mathcal{D}_{p,\gamma} \land w = 0\big).
+\]
+Every sentence $\varphi$ of $\mathcal{C}_p$ (or $\mathcal{C}_{p,\gamma}$) therefore translates effectively to an equivalent sentence $\widetilde{\varphi}$ of $\mathcal{O}_{p,\exp}$. This establishes the decidability of $\operatorname{Th}(\mathcal{C}_p)$ and $\operatorname{Th}(\mathcal{C}_{p,\gamma})$.
+
+For the converse direction, pick an integer $N \ge 0$ with $N + v_p(c_p) \ge \gamma$ (taking $N = 0$ on $\mathcal{D}_p$). By Lemma 2.1(2), for all $x, w \in \mathcal{O}_{\mathbb{C}_p}$,
+\[
+  w = E_p(x) \;\iff\; \big(w \in 1 + \mathcal{D}_p \land w^{p^N} = \exp_p|_{\mathcal{D}_{p,\gamma}}(p^N c_p x)\big).
+\]
+Because $E_p$ is total and single-valued on $\mathcal{O}_{\mathbb{C}_p}$, both its graph and the complement of its graph are quantifier-free definable in $\mathcal{C}_p$ and $\mathcal{C}_{p,\gamma}$ once divisibility is included.
+
+Now let $\varphi(\bar{x})$ be any formula in the language of $\mathcal{C}_p$ (or $\mathcal{C}_{p,\gamma}$). Pass to fraction pairs $(\bar{u}, \bar{v})$ in $\mathcal{O}_{p,\exp}$ and apply \cite[Theorem 6.3.6]{Mar13} to obtain an equivalent existential $\mathcal{L}_{p,\mathrm{ring}}$-formula $\psi(\bar{u}, \bar{v})$. Pull $\psi$ back to $\mathbb{C}_p$ by binding $\exists u_i, v_i \in \mathcal{O}_{\mathbb{C}_p}$ with $v_i \neq 0 \land v_i x_i = u_i$, and restrict all $\mathcal{O}_{\mathbb{C}_p}$-quantifiers using $y \in \mathcal{O}_{\mathbb{C}_p}$. Finally, unnest $E_p$ via fresh existential variables in $\mathcal{O}_{\mathbb{C}_p}$ and substitute its quantifier-free graph definition. The result is an equivalent existential formula, so both $\mathcal{C}_p$ and $\mathcal{C}_{p,\gamma}$ are effectively model-complete.
+\end{proof}
+
+
+\begin{remark}[Contrast with $\mathbb{C}_{\exp}$ and $\log_p|_{1+\mathfrak{m}_{\mathbb{C}_p}}$]\label{rem:4-1}
+Unlike the complex exponential field $(\mathbb{C}, +, \cdot, \exp)$, whose periodic kernel $\ker(\exp) = 2\pi i \mathbb{Z}$ renders it undecidable, Theorem 2 shows that the algebraically closed $p$-adic exponential field $(\mathbb{C}_p, +, \cdot, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ is decidable on its \textbf{entire} natural convergence disk $\mathcal{D}_p$, reflecting the torsion-freeness of $1 + \mathcal{D}_p$ and the Hensel-minimal perspective of \cite{EV26}. The unrestricted $p$-adic logarithm $\log_p|_{1+\mathfrak{m}_{\mathbb{C}_p}}$ on $\mathbb{C}_p$ behaves quite differently: its kernel is the infinite discrete $p$-Pr\"ufer group $\mu_{p^\infty} \subset 1 + \mathfrak{m}_{\mathbb{C}_p}$, whose nontrivial elements $\zeta \in \mu_{p^\infty} \setminus \{1\}$ have valuations $v_p(\zeta - 1) = p^{-(n-1)}/(p-1)$ ($n \ge 1$) accumulating at $0$, whereas in any finite extension $K/\mathbb{Q}_p$ of Theorem 1 the torsion subgroup $\mu_{p^\infty}(K)$ is finite and $\log_p|_{1+\mathfrak{m}_K}$ is $0$-definable from $\exp_p|_{\mathcal{D}_K}$.
+\end{remark}
+
+
+
+\section{The Uniform Gevrey Separated Weierstrass System \texorpdfstring{$\mathcal{G}$}{G}}\label{sec:gevrey}
+
+For integers $m, n \ge 0$, write $\xi = (\xi_1, \dots, \xi_m)$ and $\rho = (\rho_1, \dots, \rho_n)$ (omitting empty blocks when $m = 0$ or $n = 0$), and for $\mu \in \mathbb{N}^m$, $\nu \in \mathbb{N}^n$, write $|\mu| = \sum_{i=1}^m \mu_i$, $|\nu| = \sum_{j=1}^n \nu_j$ (with empty sums equal to $0$). For a polynomial $P(\xi) = \sum_\mu c_\mu \xi^\mu \in \mathbb{Q}[\xi]$ and a prime $p$, write $v_p(P) = \min_\mu v_p(c_\mu)$ (with $v_p(0) = +\infty$).
+
+
+\begin{definition}[Uniform Gevrey separated power series]\label{def:5-1}
+For $m, n \ge 0$, define $\mathcal{G}_{m,n} \subseteq \mathbb{Q}[\xi][[\rho]]$ to be the set of all formal power series
+\[
+  f(\xi, \rho) = \sum_{\nu \in \mathbb{N}^n} P_\nu(\xi)\rho^\nu = \sum_{\mu \in \mathbb{N}^m,\, \nu \in \mathbb{N}^n} c_{\mu,\nu} \xi^\mu \rho^\nu \in \mathbb{Q}[\xi][[\rho]]
+\]
+for which there exist real constants $B = B(f) \ge 0$, $C = C(f) \ge 0$, and a finite set of primes $S = S(f)$ such that for all $\nu \in \mathbb{N}^n$:
+\begin{enumerate}
+\item (\textbf{Linear $\xi$-degree bound}) $\deg_\xi P_\nu \le B(1 + |\nu|)$ (vacuously $\le 0$ if $m = 0$), and
+\item (\textbf{Uniform Gevrey $p$-adic valuation bound}) for every prime $p \notin S$, $v_p(P_\nu) \ge -\dfrac{C|\nu|}{p - 1}$.
+
+\end{enumerate}
+Set $\mathcal{G} = \{\mathcal{G}_{m,n}\}_{m,n \in \mathbb{N}}$. Immediately $\mathcal{G}_{0,0} = \mathbb{Q}$, $\mathcal{G}_{m,0} = \mathbb{Q}[\xi_1, \dots, \xi_m]$, and $\exp(\rho_1) = \sum_{k=0}^\infty \rho_1^k / k! \in \mathcal{G}_{0,1}$ with $B = 0$, $C = 1$, $S = \emptyset$ (since $v_p(1/k!) = -\frac{k - s_p(k)}{p-1} \ge -\frac{k}{p-1}$ for every prime $p$).
+
+\end{definition}
+
+\begin{lemma}[Weighted ultrametric norm characterization]\label{lem:5-2}
+Let $p$ be a prime, and fix weight vectors $\vec{\eta} = (\eta_1, \dots, \eta_m) \in \mathbb{R}_{>0}^m$ and $\vec{K} = (K_1, \dots, K_n) \in \mathbb{R}_{>0}^n$. On formal series $f = \sum c_{\mu,\nu} \xi^\mu \rho^\nu \in \mathbb{Q}[\xi][[\rho]]$, define the weighted ultrametric norm
+\[
+  \|f\|_{p, \vec{\eta}, \vec{K}} := \sup_{\mu, \nu} |c_{\mu,\nu}|_p \, p^{\frac{\vec{\eta}\cdot\mu - \vec{K}\cdot\nu}{p - 1}} \in [0, \infty].
+\]
+We omit $\vec{\eta}\cdot\mu$ when $m=0$ and $\vec{K}\cdot\nu$ when $n=0$, with $\max \emptyset = 0$ and $\min \emptyset = +\infty$.
+\begin{enumerate}
+\item Let $f \in \mathcal{G}_{m,n}$ have parameters $(B, C, S)$. Whenever $\vec{\eta} \in \mathbb{R}_{>0}^m$ and $\vec{K} \in \mathbb{R}_{>0}^n$ satisfy $\min_j K_j \ge C + B \max_i \eta_i$, we have $\|f\|_{p, \vec{\eta}, \vec{K}} \le p^{\frac{B \max_i \eta_i}{p - 1}}$ for all primes $p \notin S$.
+\item Conversely, suppose $f \in \mathbb{Q}[\xi][[\rho]]$ satisfies $\|f\|_{p, \vec{\eta}, \vec{K}} \le p^{\frac{M}{p-1}}$ for all primes $p \notin S$, where $S$ is finite, $\vec{\eta} \in \mathbb{R}_{>0}^m$, $\vec{K} \in \mathbb{R}_{>0}^n$, and $M \ge 0$. Then $f \in \mathcal{G}_{m,n}$ with parameters
+\[\begin{aligned}
+  B' &= \max\!\left(\frac{M}{\min_i \eta_i},\, \frac{\max_j K_j}{\min_i \eta_i}\right) \text{ (or } 0 \text{ if } m=0\text{)}, \\
+  C' &= \max_j K_j + M, \qquad S' = S \cup \{p : v_p(P_0) < 0\}.
+\end{aligned}\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For any nonzero term $c_{\mu,\nu}\xi^\mu\rho^\nu$ of $f$ and any prime $p \notin S$, the bounds $|\mu| \le B(1+|\nu|)$ and $v_p(c_{\mu,\nu}) \ge -\frac{C|\nu|}{p-1}$ give
+\[
+  (p-1) v_p(c_{\mu,\nu}) - \vec{\eta}\cdot\mu + \vec{K}\cdot\nu \ge -C|\nu| - (\max_i \eta_i) B(1 + |\nu|) + (\min_j K_j)|\nu| \ge -B\max_i\eta_i,
+\]
+and exponentiating yields $\|f\|_{p,\vec{\eta},\vec{K}} \le p^{\frac{B\max_i\eta_i}{p-1}}$.
+
+(2) Let $c_{\mu,\nu} \in \mathbb{Q}^\times$ be any nonzero coefficient of $f$. We have $v_p(c_{\mu,\nu}) = 0$ for infinitely many primes $p \notin S$. Evaluating the assumed norm inequality at one such prime yields $\vec{\eta}\cdot\mu - \vec{K}\cdot\nu \le M$. When $m \ge 1$, this gives $(\min_i \eta_i)|\mu| \le M + (\max_j K_j)|\nu|$, so $|\mu| \le B'(1 + |\nu|)$. In particular, $P_0(\xi)$ is a polynomial of finite degree, and only finitely many primes divide its denominators. Adjoining those primes to $S'$ guarantees $v_p(P_0) \ge 0$ for all $p \notin S'$. For $|\nu| \ge 1$ and $p \notin S'$, the same norm inequality gives
+\[
+  (p-1) v_p(c_{\mu,\nu}) \ge \vec{\eta}\cdot\mu - \vec{K}\cdot\nu - M \ge -(\max_j K_j + M)|\nu| = -C'|\nu|.
+\]
+\end{proof}
+
+
+\begin{lemma}[Uniform $p$-adic convergence on $\mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n$]\label{lem:5-3}
+For every $f \in \mathcal{G}_{m,n}$ with parameters $(B, C, S)$, set
+\[
+  P(f) := \max\big(\{2\} \cup S \cup \{\lfloor C \rfloor + 1\}\big).
+\]
+Then for every prime $p > P(f)$, the power series $f(\xi, \rho)$ converges strictly on $\mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n$ and maps $\mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n$ into $\mathbb{Z}_p$. Moreover, $f(\xi, p\eta) \in \mathbb{Z}_p\langle \xi_1, \dots, \xi_m, \eta_1, \dots, \eta_n \rangle$.
+
+\end{lemma}
+
+\begin{proof}
+For $p > P(f)$, we have $p \notin S$ and $p - 1 > C$. For $\nu = 0$, $v_p(P_0) \ge 0$, so $P_0(\xi) \in \mathbb{Z}_p[\xi]$. For $|\nu| \ge 1$ and $(\xi, \rho) \in \mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n$,
+\[
+  v_p(P_\nu(\xi)\rho^\nu) \ge -\frac{C|\nu|}{p-1} + |\nu| = |\nu|\left(1 - \frac{C}{p-1}\right) > 0,
+\]
+which tends to $+\infty$ as $|\nu| \to \infty$, while for each fixed $\nu$, $P_\nu(\xi)$ is a polynomial. Hence the series converges strictly to a $\mathbb{Z}_p$-valued function and $f(\xi, p\eta) \in \mathbb{Z}_p\langle \xi, \eta \rangle$.
+\end{proof}
+
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, execute at begin picture={\thickmuskip=3mu \medmuskip=2mu \thinmuskip=1.5mu}]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{214,240,222}
+  \definecolor{opengray}{RGB}{236,238,242}
+  \definecolor{openborder}{RGB}{120,128,140}
+  \definecolor{nonred}{RGB}{182,36,36}
+  \definecolor{softred}{RGB}{248,224,224}
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 9.28) {(a) Convergence radius $1/(p-1)$ of $\exp_p$ vs.\ uniform Gevrey strict convergence (Lemma~\ref{lem:5-3})};
+
+  \begin{scope}[xshift=0.80cm, yshift=4.74cm]
+    \fill[priorpale!55]
+      (0.50, 3.20) -- plot[domain=2:23, samples=120] ({0.50 + 0.62*(\x - 2)}, {3.20/(\x - 1)})
+      -- (13.52, 3.60) -- (0.50, 3.60) -- cycle;
+
+    \fill[softred!70]
+      (0.50, 0.0) -- (0.50, 3.20) -- plot[domain=2:23, samples=120] ({0.50 + 0.62*(\x - 2)}, {3.20/(\x - 1)})
+      -- (13.52, 0.0) -- cycle;
+    \fill[pattern=north east lines, pattern color=nonred!45]
+      (0.50, 0.0) -- (0.50, 3.20) -- plot[domain=2:23, samples=120] ({0.50 + 0.62*(\x - 2)}, {3.20/(\x - 1)})
+      -- (13.52, 0.0) -- cycle;
+
+    \draw[->, thick] (0.0, 0.0) -- (14.05, 0.0) node[anchor=west, font=\fontsize{5.8}{6.6}\selectfont\bfseries] {$p$};
+    \draw[->, thick] (0.0, 0.0) -- (0.0, 3.74) node[anchor=south, font=\fontsize{5.8}{6.6}\selectfont\bfseries] {$v_p(y)$};
+
+    \draw[newdark, dashed, thick] (0.0, 3.20) -- (13.52, 3.20);
+    \node[anchor=west, font=\fontsize{5.1}{5.9}\selectfont\bfseries, text=newdark, fill=white, fill opacity=0.88, text opacity=1, inner sep=1.2pt] at (0.65, 3.39) {$v_p(y) = 1$ ($\mathfrak{m}_{\mathbb{Q}_p} = p\mathbb{Z}_p$)};
+
+    \node[anchor=east, font=\fontsize{5.5}{6.3}\selectfont] at (-0.12, 3.20) {$1$};
+    \draw[thick] (-0.08, 3.20) -- (0.0, 3.20);
+    \node[anchor=east, font=\fontsize{5.5}{6.3}\selectfont] at (-0.12, 1.60) {$1/2$};
+    \draw[thick] (-0.08, 1.60) -- (0.0, 1.60);
+    \node[anchor=east, font=\fontsize{5.5}{6.3}\selectfont] at (-0.12, 0.80) {$1/4$};
+    \draw[thick] (-0.08, 0.80) -- (0.0, 0.80);
+
+    \foreach \p in {2, 3, 5, 7, 11, 13, 17, 19, 23} {
+      \draw[thick] ({0.50 + 0.62*(\p - 2)}, -0.08) -- ({0.50 + 0.62*(\p - 2)}, 0.0);
+      \node[anchor=north, font=\fontsize{5.5}{6.3}\selectfont] at ({0.50 + 0.62*(\p - 2)}, -0.10) {$\p$};
+    }
+
+    \draw[nonred, very thick] plot[domain=2:23, samples=120] ({0.50 + 0.62*(\x - 2)}, {3.20/(\x - 1)});
+    \foreach \p in {2, 3, 5, 7, 11, 13, 17, 19, 23} {
+      \fill[nonred] ({0.50 + 0.62*(\p - 2)}, {3.20/(\p - 1)}) circle (1.7pt);
+    }
+
+    \draw[newdark!85!black, dash pattern=on 4pt off 2pt, thick] plot[domain=7:23, samples=80] ({0.50 + 0.62*(\x - 2)}, {3.20*6/(\x - 1)});
+    \fill[newdark!85!black] ({0.50 + 0.62*(7 - 2)}, 3.20) circle (1.8pt);
+    \draw[newdark, very thick, dotted] ({0.50 + 0.62*(7 - 2)}, 0.0) -- ({0.50 + 0.62*(7 - 2)}, 3.60);
+    \node[anchor=south, font=\fontsize{5.2}{6.0}\selectfont\bfseries, text=newdark] at ({0.50 + 0.62*(7 - 2)}, 3.62) {illustrative $P(f) = 7$ ($C = 6, S = \emptyset$)};
+
+    \node[rounded corners=2pt, fill=white, draw=newdark, thick, font=\fontsize{5.2}{6.0}\selectfont\bfseries, text=newdark, inner sep=2.4pt] at (9.55, 2.91) {Strict convergence $v_p(y) > 1/(p-1)$: for $p \ge 3$, $\mathcal{D}_{\mathbb{Q}_p} = p\mathbb{Z}_p = \mathfrak{m}_{\mathbb{Q}_p}$};
+    \node[rounded corners=2pt, fill=white, draw=newdark!80, thick, align=center, font=\fontsize{5.0}{5.8}\selectfont, text=newdark!90!black, inner sep=2.4pt] at (10.65, 2.16) {Dashed curve $v_p = C/(p-1)$ (shown for $C = 6$):\\any $f \in \mathcal{G}_{m,n}$ converges strictly on $\mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n$\\for all $p > P(f) = \max(2, S, \lfloor C \rfloor + 1)$};
+    \node[rounded corners=1.5pt, fill=white, fill opacity=0.92, text opacity=1, draw=nonred!60, font=\fontsize{5.1}{5.9}\selectfont\bfseries, text=nonred!90!black, inner sep=2pt] at (6.70, 0.88) {Hatched divergence region $v_p(y) \le 1/(p-1)$};
+    \draw[->, nonred, thick, shorten <=2pt] (5.30, 0.69) -- (5.30, 0.16);
+  \end{scope}
+
+  \draw[gray!45, thin] (0.0, 4.04) -- (15.10, 4.04);
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 3.74) {(b) Hironaka--Grauert division and Denef--Pas quantifier elimination (Theorems~\ref{thm:5-4}, \ref{thm:5-5}, \ref{thm:6-1})};
+
+  \node[rounded corners=3pt, fill=priorpale!55, draw=newdark, very thick, text width=2.82cm, minimum height=2.24cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=3.8pt] (g1) at (1.55, 2.30) {
+    \textbf{Gevrey System $\mathcal{G}_{m,n}$}\\[3pt]
+    $\deg_\xi P_\nu \le B(1+|\nu|)$\\[2.5pt]
+    $v_p(P_\nu) \ge -\dfrac{C|\nu|}{p-1}$ ($p \notin S$)\\[3.5pt]
+    Admits $\exp(\rho) = \textstyle\sum \rho^k/k!$
+  };
+
+  \node[rounded corners=3pt, fill=white, draw=openborder, very thick, text width=3.06cm, minimum height=2.24cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=3.8pt] (g2) at (5.54, 2.30) {
+    \textbf{Weighted Contraction}\\[3pt]
+    Rescale $(\vec{\eta}', \vec{K}') = \Lambda(\vec{\eta}, \vec{K})$\\[2.5pt]
+    $\theta_p = p^{-\Lambda\gamma/(2(p-1))} < 1$\\[2.5pt]
+    Neumann sum $u_\infty = \textstyle\sum T^k(g)$\\[2pt]
+    stabilizes in $\mathcal{G}_{m,n}$ (Thm~\ref{thm:5-4})
+  };
+
+  \node[rounded corners=3pt, fill=priorpale!55, draw=newdark, very thick, text width=2.88cm, minimum height=2.24cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=3.8pt] (g3) at (9.56, 2.30) {
+    \textbf{Strong Noetherianity}\\[3pt]
+    Ideal contraction:\\[3pt]
+    $\widehat{\mathfrak{a}} \cap \mathcal{G}_{m,n} = \mathfrak{a}$\\[3pt]
+    Artin--Rees $\Rightarrow$ Strong Noeth.~\cite{CL11}\\[2pt]
+    Weierstrass system\\
+    over $(\mathbb{Q}, \{0\})$ (Thm~\ref{thm:5-5})
+  };
+
+  \node[rounded corners=3pt, fill=newdark, text=white, text width=2.92cm, minimum height=2.24cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=3.8pt] (g4) at (13.50, 2.30) {{\hypersetup{citecolor=white,linkcolor=white}%
+    \textbf{Exponential AKE}\\[3pt]
+    Double-annulus\\
+    Denef--Pas QE (Thm~\ref{thm:6-1})\\[3pt]
+    $\textstyle\prod_{p\ge 3}(\mathbb{Q}_p, \exp_p)/\mathcal{U}$\\[2pt]
+    $\equiv (\mathbb{F}_{\mathcal{U}}((t)), \exp)$ (Thm~\ref{thm:3})%
+  }};
+
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (g1.east) -- (g2.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (g2.east) -- (g3.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (g3.east) -- (g4.west);
+\end{tikzpicture}
+\caption{Analytic engine behind the Exponential Ax--Kochen--Ershov (AKE) Transfer Principle. \textbf{(a)}~The exact $p$-adic convergence boundary $v_p(y) = 1/(p-1)$ of $\exp_p(y)$ on a linear prime axis (red curve; hatched divergence region below): for every odd prime $p \ge 3$, $1/(p-1) < 1$ places the entire maximal ideal $p\mathbb{Z}_p$ strictly inside $\mathcal{D}_{\mathbb{Q}_p}$, while an illustrative Gevrey curve $v_p = C/(p-1)$ ($C = 6$, dashed green) drops below $v_p = 1$ for all $p > P(f) = 7$ (Lemma~\ref{lem:5-3}). \textbf{(b)}~Pipeline from Gevrey bounds through Hironaka--Grauert weighted contraction (Theorem~\ref{thm:5-4}) and the Strong Noetherian Property (Theorem~\ref{thm:5-5}) to pure Denef--Pas quantifier elimination (QE, Theorem~\ref{thm:6-1}) and Exponential AKE transfer (Theorem~\ref{thm:3}).}\label{fig:gevrey}
+\end{figure}
+
+
+\begin{theorem}[Hironaka--Grauert Weighted Division in $\mathcal{G}_{m,n}$]\label{thm:5-4}
+Fix the mixed monomial order $\prec$ on $\mathbb{N}^{m+n}$ defined by $(\mu, \nu) \prec (\mu', \nu')$ if and only if:
+\begin{enumerate}
+\item $|\nu| < |\nu'|$, or
+\item $|\nu| = |\nu'|$ and $\nu <_{\mathrm{lex}} \nu'$ (standard lexicographic order: first differing coordinate $j$ satisfies $\nu_j < \nu'_j$), or
+\item $\nu = \nu'$ and $|\mu| > |\mu'|$, or
+\item $\nu = \nu'$, $|\mu| = |\mu'|$, and $\mu >_{\mathrm{lex}} \mu'$.
+
+\end{enumerate}
+Every nonzero $f \in \mathbb{Q}[\xi][[\rho]]$ has a unique $\prec$-minimal monomial $\mathrm{in}(f) = (\mu_0, \nu_0)$ (since each $P_\nu(\xi)$ is a polynomial). Let $f_1, \dots, f_r \in \mathcal{G}_{m,n} \setminus \{0\}$ with initial monomials $(\mu_i, \nu_i) = \mathrm{in}(f_i)$, and let $\Delta_1, \dots, \Delta_r, \Delta_0$ be the Hironaka partition of $\mathbb{N}^{m+n}$:
+\[
+  \Delta_i := \big((\mu_i, \nu_i) + \mathbb{N}^{m+n}\big) \setminus \bigcup_{j < i} \Delta_j \quad (1 \le i \le r), \qquad \Delta_0 := \mathbb{N}^{m+n} \setminus \bigcup_{i=1}^r \Delta_i.
+\]
+Then for every $g \in \mathcal{G}_{m,n}$, the unique formal Hironaka division $g = \sum_{i=1}^r h_i f_i + R$ in $\mathbb{Q}[\xi][[\rho]]$ with $\mathrm{supp}(h_i) + (\mu_i, \nu_i) \subseteq \Delta_i$ and $\mathrm{supp}(R) \subseteq \Delta_0$ satisfies $h_1, \dots, h_r, R \in \mathcal{G}_{m,n}$.
+
+\end{theorem}
+
+\begin{proof}
+Put $B = \max(B(g), B(f_1), \dots, B(f_r))$ and $C = \max(C(g), C(f_1), \dots, C(f_r))$. Let $S$ be the union of $S(g), S(f_1), \dots, S(f_r)$ together with all primes dividing the numerators or denominators of the leading coefficients $c_i := c_{\mu_i, \nu_i}(f_i) \in \mathbb{Q}^\times$ ($1 \le i \le r$). Set $N_0 := \max_i |\nu_i|$ and $D_0 := B(1 + N_0)$; then $D_0$ bounds $|\mu|$ across all terms of $f_1, \dots, f_r$ having $|\nu| \le N_0$.
+
+We pick positive weights $\vec{\eta} \in \mathbb{R}_{>0}^m$ and $\vec{K} \in \mathbb{R}_{>0}^n$ so that the linear functional $L(\mu, \nu) := \vec{K}\cdot\nu - \vec{\eta}\cdot\mu$ attains its strict unique minimum on $\mathrm{supp}(f_i)$ at $(\mu_i, \nu_i)$ for every $i = 1, \dots, r$, with a uniform positive gap $\gamma > 0$:
+\begin{enumerate}
+\item Set $M_\eta := 2\lceil D_0 \rceil + 2$ and $\eta_a := \eta_0(1 + M_\eta^{-a})$ for $1 \le a \le m$, with $\eta_0 > 0$ chosen shortly. Then $\eta_1 > \dots > \eta_m > 0$. Take any $\mu, \mu' \in \mathbb{N}^m$ with $|\mu|, |\mu'| \le D_0$. If $|\mu| > |\mu'|$, then $\vec{\eta}\cdot(\mu - \mu') \ge \eta_0(1 - D_0 M_\eta^{-1}) \ge \frac{1}{2}\eta_0$. If $|\mu| = |\mu'|$ and $\mu >_{\mathrm{lex}} \mu'$ with first differing index $a$, then $\vec{\eta}\cdot(\mu - \mu') \ge \eta_0(M_\eta^{-a} - D_0 \sum_{b=a+1}^m M_\eta^{-b}) \ge \eta_0 M_\eta^{-m} > 0$.
+\item Set $M_\delta := N_0 + 2$ and $K_j := K_0 + \delta_j$, where $\delta_j := M_\delta^{-j}$ ($1 \le j \le n$). Then $\delta_1 > \dots > \delta_n > 0$. Whenever $\nu, \nu' \in \mathbb{N}^n$ satisfy $|\nu| = |\nu'| \le N_0$ and $\nu <_{\mathrm{lex}} \nu'$ with first differing index $j$, we have $\nu'_j - \nu_j \ge 1$ and $\nu'_b - \nu_b \ge -N_0$ for $b > j$, so
+\[
+  \vec{\delta}\cdot(\nu' - \nu) \ge M_\delta^{-j} - N_0 \sum_{b=j+1}^n M_\delta^{-b} \ge M_\delta^{-n} =: \delta_* > 0.
+\]
+\item Choose $\eta_0 > 0$ small enough that $2 D_0 \max_a \eta_a < \frac{1}{2}\delta_*$ when $n \ge 1$ (take $\eta_0 = 1$ if $n=0$). When $n \ge 1$, pick
+\[
+  K_0 > 4 B \max_a \eta_a + 4 (\max_j \delta_j) N_0 + 4 D_0 \max_a \eta_a + 2.
+\]
+\end{enumerate}
+
+Let us bound $L(\mu, \nu) - L(\mu_i, \nu_i)$ for each $i \in \{1, \dots, r\}$ and $(\mu, \nu) \in \mathrm{supp}(f_i) \setminus \{(\mu_i, \nu_i)\}$:
+\begin{itemize}
+\item Suppose $|\nu| > |\nu_i|$. Since $|\mu| \le B(1 + |\nu|)$ and $|\nu| - |\nu_i| \ge 1$,
+\[
+  L(\mu, \nu) - L(\mu_i, \nu_i) \ge (K_0 - B \max_a \eta_a)(|\nu| - |\nu_i|) - (\max_j \delta_j) N_0 - D_0 \max_a \eta_a \ge 1.
+\]
+When $|\nu| > 2N_0 + 1$, we also have $|\nu| - |\nu_i| \ge |\nu| - N_0 > \frac{1}{2}|\nu|$, which gives
+\[
+  L(\mu, \nu) - L(\mu_i, \nu_i) \ge \tfrac{1}{2}(K_0 - B \max_a \eta_a)|\nu| - (\max_j \delta_j) N_0 - D_0 \max_a \eta_a \ge \tfrac{1}{4} K_0 |\nu| \ge \tfrac{1}{2}|\nu|.
+\]
+\item Suppose $|\nu| = |\nu_i|$ and $\nu >_{\mathrm{lex}} \nu_i$. Then $L(\mu, \nu) - L(\mu_i, \nu_i) = \vec{\delta}\cdot(\nu - \nu_i) - \vec{\eta}\cdot(\mu - \mu_i) \ge \delta_* - 2 D_0 \max_a\eta_a > \frac{1}{2}\delta_*$.
+\item Suppose $\nu = \nu_i$ and $\mu < \mu_i$ in (3)--(4). Then $L(\mu, \nu) - L(\mu_i, \nu_i) = \vec{\eta}\cdot(\mu_i - \mu) \ge \gamma_0 := \min(\frac{1}{2}\eta_0, \eta_0 M_\eta^{-m}) > 0$.
+\end{itemize}
+Set $\alpha := \frac{1}{2}$ and $\gamma := \min(\alpha, \frac{1}{2}\delta_*, \gamma_0) > 0$. Then $L(\mu, \nu) - L(\mu_i, \nu_i) \ge \gamma$ on all of $\mathrm{supp}(f_i) \setminus \{(\mu_i, \nu_i)\}$, and $L(\mu, \nu) - L(\mu_i, \nu_i) \ge \alpha|\nu|$ whenever $|\nu| > 2N_0 + 1$.
+
+Now rescale $(\vec{\eta}', \vec{K}') := \Lambda(\vec{\eta}, \vec{K})$ by a single scalar $\Lambda > 0$ satisfying $\Lambda \ge C$, $\Lambda \gamma > 2 C (2N_0 + 1)$, and $\Lambda \alpha > 2 C$. Notice that $\Lambda \ge C$ ensures $\Lambda \min_j K_j \ge C + B \Lambda \max_a \eta_a$. For every prime $p \notin S$, every $i$, and every $(\mu, \nu) \in \mathrm{supp}(f_i) \setminus \{(\mu_i, \nu_i)\}$, we have $v_p(c_i) = 0$ and
+\[
+  (p-1) v_p(c_{\mu,\nu}) + \Lambda\big(L(\mu,\nu) - L(\mu_i,\nu_i)\big) \ge \Lambda\big(L(\mu,\nu) - L(\mu_i,\nu_i)\big) - C|\nu| \ge \tfrac{1}{2}\Lambda\gamma > 0.
+\]
+Here we used $|\nu| \le 2N_0 + 1$ in the bounded range and $\Lambda\alpha - C > \frac{1}{2}\Lambda\alpha \ge \frac{1}{2}\Lambda\gamma$ for $|\nu| > 2N_0 + 1$. Write $f_i = c_i \xi^{\mu_i}\rho^{\nu_i} + \tilde{f}_i$. Then $\|\tilde{f}_i\|_{p, \vec{\eta}', \vec{K}'} \le \theta_p \|c_i \xi^{\mu_i}\rho^{\nu_i}\|_{p, \vec{\eta}', \vec{K}'}$, where $\theta_p := p^{-\frac{\Lambda\gamma}{2(p-1)}} < 1$.
+
+We now run the formal Hironaka iteration in $\mathbb{Q}[\xi][[\rho]]$. Splitting any $u \in \mathbb{Q}[\xi][[\rho]]$ across the disjoint cones $\Delta_1, \dots, \Delta_r, \Delta_0$ writes $u = \sum_{i=1}^r c_i \xi^{\mu_i}\rho^{\nu_i} q_i(u) + r_0(u)$, and we define $T(u) := -\sum_{i=1}^r q_i(u) \tilde{f}_i$ and $L_{\min}(u) := \inf_{(\mu,\nu) \in \mathrm{supp}(u)} L(\mu, \nu)$. Since $g \in \mathcal{G}_{m,n}$ obeys $|\mu| \le B(1 + |\nu|)$ and $K_0 > B \max_a \eta_a$, the initial lower bound $L_{\min}(g) \ge -B \max_a \eta_a > -\infty$ holds. Each application of $T$ replaces every monomial $(\mu, \nu) \in \Delta_i$ with monomials $(\mu - \mu_i + \mu', \nu - \nu_i + \nu')$ for $(\mu', \nu') \in \mathrm{supp}(\tilde{f}_i)$, raising $L$ by at least $\gamma > 0$, so $L_{\min}(T^k(g)) \ge L_{\min}(g) + k\gamma \to +\infty$ as $k \to \infty$.
+
+Simultaneously, ultrametric submultiplicativity yields, for every $k \ge 0$ and every prime $p \notin S$,
+\[
+  \|T^k(g)\|_{p, \vec{\eta}', \vec{K}'} \le \theta_p^k \|g\|_{p, \vec{\eta}', \vec{K}'} \le \|g\|_{p, \vec{\eta}', \vec{K}'} \le p^{\frac{\Lambda B \max_a \eta_a}{p - 1}}.
+\]
+Apply Lemma 5.2(2) at a prime $p \notin S$ not dividing $c_{\mu,\nu}$. We obtain a linear bound $|\mu| \le B^*(1 + |\nu|)$ on $\mathrm{supp}(T^k(g))$ uniform in $k$. For each fixed $\nu \in \mathbb{N}^n$, the weight $L(\mu, \nu)$ therefore stays uniformly bounded above across $\mathrm{supp}(T^k(g))$, so only finitely many iterates $k$ contribute to the $\rho^\nu$-coefficient. The formal Neumann series $u_\infty := \sum_{k=0}^\infty T^k(g)$ thus stabilizes coefficientwise in $\mathbb{Q}[\xi][[\rho]]$ and gives the unique formal Hironaka quotients $h_i = q_i(u_\infty)$ and remainder $R = r_0(u_\infty)$. By the ultrametric triangle inequality on each stabilized finite sum, for every $p \notin S$ we have
+\[
+  \|R\|_{p, \vec{\eta}', \vec{K}'} \le \|g\|_{p, \vec{\eta}', \vec{K}'} \le p^{\frac{\Lambda B \max_a \eta_a}{p-1}}, \qquad \|h_i\|_{p, \vec{\eta}', \vec{K}'} \le \|c_i \xi^{\mu_i}\rho^{\nu_i}\|^{-1}\|g\| \le p^{\frac{M}{p-1}},
+\]
+where $M := \max\!\big(0,\, \Lambda(B\max_a\eta_a + \max_i L(\mu_i, \nu_i))\big)$. Lemma 5.2(2) then puts $h_1, \dots, h_r, R \in \mathcal{G}_{m,n}$.
+\end{proof}
+
+
+\begin{theorem}[$\mathcal{G}$ is a Noetherian separated Weierstrass system over $(\mathbb{Q}, \{0\})$]\label{thm:5-5}
+For all $m, n \ge 0$:
+\begin{enumerate}
+\item Every ideal $\mathfrak{a} \subseteq \mathcal{G}_{m,n}$ satisfies ideal contraction $\mathfrak{a}\mathbb{Q}[\xi][[\rho]] \cap \mathcal{G}_{m,n} = \mathfrak{a}$, and $\mathcal{G}_{m,n}$ is Noetherian.
+\item $\mathcal{G} = \{\mathcal{G}_{m,n}\}$ is a separated Weierstrass system over $(\mathbb{Q}, \{0\})$ in the sense of Cluckers--Lipshitz \cite[Definitions 4.1.2, 4.1.3, and 4.1.5]{CL11}, satisfying the Strong Noetherian Property \cite[Remark 4.2.16, eq. (4.1)]{CL11}.
+
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $\mathfrak{a} \subseteq \mathcal{G}_{m,n}$ be an ideal, and write $\widehat{\mathfrak{a}} := \mathfrak{a}\mathbb{Q}[\xi][[\rho]]$. Because the formal power series ring $\mathbb{Q}[\xi][[\rho]]$ is Noetherian, $\widehat{\mathfrak{a}}$ is generated by finitely many elements $e_1, \dots, e_s \in \mathfrak{a}$. By Dickson's lemma on $\mathbb{N}^{m+n}$, the set $\{\mathrm{in}(h) : h \in \widehat{\mathfrak{a}} \setminus \{0\}\}$ has finitely many minimal elements $(\mu_1, \nu_1), \dots, (\mu_r, \nu_r)$.
+
+For each $i \in \{1, \dots, r\}$, pick $h_i = \sum_{a=1}^s u_{i,a} e_a \in \widehat{\mathfrak{a}}$ with $\mathrm{in}(h_i) = (\mu_i, \nu_i)$. Truncate each coefficient series $u_{i,a}$ at $\rho$-degree $|\nu_i|$ to obtain polynomials $\tilde{u}_{i,a} \in \mathbb{Q}[\xi, \rho]$. Then $f_i := \sum_{a=1}^s \tilde{u}_{i,a} e_a$ belongs to $\mathfrak{a}$ and still has $\mathrm{in}(f_i) = (\mu_i, \nu_i)$.
+
+Now let $g \in \widehat{\mathfrak{a}} \cap \mathcal{G}_{m,n}$. By Theorem 5.4, we may write $g = \sum_{i=1}^r h_i f_i + R$ with $h_1, \dots, h_r, R \in \mathcal{G}_{m,n}$ and $\mathrm{supp}(R) \subseteq \Delta_0$. Notice that $R = g - \sum_{i=1}^r h_i f_i$ lies in $\widehat{\mathfrak{a}}$. Since $\mathrm{in}(\widehat{\mathfrak{a}}) \cap \Delta_0 = \emptyset$, we must have $R = 0$. Therefore $g \in (f_1, \dots, f_r)\mathcal{G}_{m,n} \subseteq \mathfrak{a}$. This establishes both ideal contraction $\widehat{\mathfrak{a}} \cap \mathcal{G}_{m,n} = \mathfrak{a}$ and the Noetherianity of $\mathcal{G}_{m,n}$.
+
+(2) Axioms \cite[Definition 4.1.2(i)--(v)]{CL11} follow directly from Definition 5.1. For axiom (v), fixing $(\mu'', \nu'')$ multiplies the parameters $B$ and $C$ by $1 + |\nu''|$ and enlarges $S$ by the finitely many primes dividing denominators of $P_{0,\nu''}(\xi)$. We next verify Weierstrass division \cite[Definition 4.1.3(a)--(b)]{CL11}:
+\begin{itemize}
+\item Suppose $f \in \mathcal{G}_{m,n}$ is regular in $\xi_m$ of degree $d$, so that
+\[
+  f \equiv \xi_m^d + \sum_{k<d} a_k(\xi')\xi_m^k \pmod{(\rho)}.
+\]
+Choose $\eta_m > (\max_{k<d}\deg a_k + 1)\max_{i<m}\eta_i$. Then $(\mathbf{e}_m d, 0)$ is the unique minimum-weight monomial of $f$. Applying the weighted-norm iteration of Theorem 5.4 to the single divisor $\{f\}$ gives unique $q \in \mathcal{G}_{m,n}$ and $R \in \mathcal{G}_{m-1,n}[\xi_m]$ of degree $< d$ with $g = qf + R$.
+\item Suppose $f \in \mathcal{G}_{m,n}$ is regular in $\rho_n$ of degree $d$, so that $f \equiv \rho_n^d \pmod{(\rho_1,\dots,\rho_{n-1}, \rho_n^{d+1})}$. Set $K_j = (d+1)K_n$ for $j < n$, and take $K_n$ sufficiently large relative to $B, C$, and $\vec{\eta}$. Then $\rho_n^d$ is the unique minimum-weight monomial of $f$, with a strict gap of at least $\frac{1}{2}K_n$. The same iteration gives unique $q \in \mathcal{G}_{m,n}$ and $R \in \mathcal{G}_{m,n-1}[\rho_n]$ of degree $< d$ with $g = qf + R$.
+\end{itemize}
+
+It remains to verify \cite[Definition 4.1.5(c)]{CL11} through \cite[Remark 4.2.16, eq. (4.1)]{CL11}. Write a series $f \in \mathcal{G}_{m',n'}$ as
+\[
+  f = \sum_{\mu,\nu} f_{\mu,\nu}(\xi,\rho)(\xi'')^\mu(\rho'')^\nu \qquad \big(f_{\mu,\nu} \in \mathcal{G}_{m,n}\big).
+\]
+Set $t_{\mu,\nu} := f_{\mu,\nu}(\xi,\rho)(\xi'')^\mu(\rho'')^\nu$, let $\mathfrak{c} := (t_{\mu,\nu} : \mu,\nu) \subseteq \mathcal{G}_{m',n'}$, and put $\mathfrak{m}_\rho := (\rho,\rho'')\mathcal{G}_{m',n'}$. By part (1), the ideal $\mathfrak{c}$ is finitely generated, say $\mathfrak{c} = (t_{\mu,\nu} : (\mu,\nu) \in J_0)$ for a finite index set $J_0$. In the formal ring $\widehat{R} := \mathbb{Q}[\xi,\xi''][[\rho,\rho'']]$, the extended ideal $\mathfrak{c}\widehat{R}$ is $\mathfrak{m}_\rho$-adically closed, so $f \in \mathfrak{c}\widehat{R} \cap \mathcal{G}_{m',n'} = \mathfrak{c}$.
+
+By the Artin--Rees lemma in the Noetherian ring $\mathcal{G}_{m',n'}$, there exists an integer $s \ge 1$ such that $\mathfrak{m}_\rho^{s+1} \cap \mathfrak{c} \subseteq \mathfrak{m}_\rho \mathfrak{c}$. Set
+\[
+  J := J_0 \cup \big\{(\mu,\nu) : t_{\mu,\nu} \notin \mathfrak{m}_\rho^{s+1}\big\}.
+\]
+This index set is finite: the condition $t_{\mu,\nu} \notin \mathfrak{m}_\rho^{s+1}$ forces $|\nu| \le s$ and requires $(\xi'')^\mu$ to occur in $f \bmod (\rho,\rho'')^{s+1}$. Now consider the remainder $h := f - \sum_{(\mu,\nu)\in J} t_{\mu,\nu}$. We have
+\[
+  h \in \mathfrak{m}_\rho^{s+1} \cap \mathfrak{c} \subseteq \mathfrak{m}_\rho \mathfrak{c} = \sum_{(\mu,\nu)\in J_0} t_{\mu,\nu}\mathfrak{m}_\rho.
+\]
+Hence $f = \sum_{(\mu,\nu)\in J} t_{\mu,\nu}(1 + g_{\mu,\nu})$ for suitable elements $g_{\mu,\nu} \in \mathfrak{m}_\rho$, as required.
+\end{proof}
+
+
+
+\section{Proof of Theorem 3: Pure Denef--Pas Relative Quantifier Elimination and the Canonical Exponential Ax--Kochen--Ershov Transfer Principle}\label{sec:thm3}
+
+
+\begin{theorem}[Pure Denef--Pas relative quantifier elimination for separated Weierstrass systems over $(\mathbb{Q}, \{0\})$ or $(W_0, tW_0)$]\label{thm:6-1}
+Let $\mathcal{A} = \{A_{m,n}\}$ be a separated Weierstrass system over either $(\mathbb{Q}, \{0\})$ (specifically $\mathcal{A} = \mathcal{G}$) or $(W_0, tW_0)$ (specifically the separated extension $\mathcal{W}_{\exp}^H$ constructed in Section 7), and let $T_{\mathrm{Pas}, \mathcal{A}}$ be the $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$-theory of all equicharacteristic-$0$ Henselian valued fields equipped with an angular component map $\mathrm{ac}$ and a \textbf{coordinate-injection-compatible} separated analytic $\mathcal{A}$-structure \cite[Definition 4.1.6]{CL11}---meaning explicitly that in addition to the axioms of \cite[Definition 4.1.6]{CL11} ($\ker \sigma_{0,0} = (0)$, ring homomorphisms on $\mathcal{O}_K^m \times \mathfrak{m}_K^n$, projections, last-coordinate extension, and zero-extension off $\mathcal{O}_K^m \times \mathfrak{m}_K^n$), evaluation commutes with all variable permutations separately in the closed and open blocks: for every $f \in A_{m,n}$, $\pi \in S_m$, $\tau \in S_n$, and $(x, y) \in \mathcal{O}_K^m \times \mathfrak{m}_K^n$,
+\[
+  \sigma_{m,n}\big(f^{\pi,\tau}\big)(x, y) = \sigma_{m,n}(f)(x_\pi, y_\tau)
+\]
+(equivalently, $\sigma$ commutes with all coordinate injections in both blocks, which together with Weierstrass division enforces composition as in \cite[Remark 4.5.2 and Proposition 4.5.3]{CL11}), together with $v(t) = 1$ and $\mathrm{ac}(t) = 1$ in the $(W_0, tW_0)$ case. Then $T_{\mathrm{Pas}, \mathcal{A}}$ \textbf{eliminates valued-field quantifiers} in the Denef--Pas language $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$, inducing no new predicates on $\mathrm{RF}$ or $\mathrm{VG}$ (beyond the designated constant $v(t) = 1$ in $\mathrm{VG}$ and rational constants in $\mathrm{RF}$ in the $(W_0, tW_0)$ case).
+
+\end{theorem}
+
+\begin{proof}
+Cluckers and Lipshitz \cite[Theorem 6.3.7]{CL11} proved valued-field quantifier elimination for separated Weierstrass systems in characteristic $0$ using $\mathrm{RV}$-sorts. For Theorems 3 and 4, we want relative quantifier elimination directly into the pure residue-field and value-group sorts of $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$, tracking parameter descent and permutation covariance explicitly. We carry this out by a back-and-forth argument using the Robinson--Shoenfield embedding test (cf.\ \cite[\S4]{Pas89}).
+
+Let $K_1, K_2 \models T_{\mathrm{Pas}, \mathcal{A}}$ with $K_2$ $|K_1|^+$-saturated. Let $(F, k_0, \Gamma_0)$ be a common $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$-substructure of $K_1$ and $K_2$ such that $F$ is closed under totalized field inversion, $k_0 \supseteq k_F$, $\Gamma_0 \supseteq \Gamma_F$, and
+\[
+  (k_{K_1}, \Gamma_{K_1}) \equiv_{(k_0, \Gamma_0)} (k_{K_2}, \Gamma_{K_2}).
+\]
+Fix an element $y_1 \in K_1$. We must find $y_2 \in K_2$ such that the $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}$-substructures generated over $F$ by $y_1$ in $K_1$ and by $y_2$ in $K_2$ are $F$-isomorphic, while preserving partial elementary equivalence on $(\mathrm{RF}, \mathrm{VG})$ over $(k_0, \Gamma_0)$.
+
+\emph{Relative algebraic closure.}
+Let $\widetilde{F}_1 := F_{\mathrm{alg}} \cap K_1$. By algebraic Denef--Pas quantifier elimination \cite[Theorem 4.1]{Pas89} and the $|K_1|^+$-saturation of $K_2$, the identity on $F$ extends to an $\mathcal{L}_{\mathrm{Pas}}$-embedding $\iota : \widetilde{F}_1 \hookrightarrow K_2$ that preserves partial elementary equivalence on $(\mathrm{RF}, \mathrm{VG})$ over $(k_0, \Gamma_0)$. Recall from \cite[Proposition 4.5.10]{CL11} that $F$ is Henselian.
+
+If $F$ is trivially valued, the analytic structures on $F$ and $\widetilde{F}_1$ collapse to polynomials \cite[Remark 4.5.1]{CL11}. Otherwise, take any tuple in $\mathcal{O}_{\widetilde{F}_1}^m \times \mathfrak{m}_{\widetilde{F}_1}^n$. All $F$-conjugates of each coordinate share the same valuation, so its minimal polynomial over $F$ is monic in $\mathcal{O}_F[X]$ (with all lower coefficients in $\mathfrak{m}_F$ for $\mathfrak{m}$-coordinates). Repeated Weierstrass division by these minimal polynomials in $\mathcal{A}(F)$ (\cite[Definition 4.5.6 \& Theorem 4.5.7]{CL11}) writes every analytic value at the tuple as an $F$-polynomial in its coordinates. Thus $\iota$ respects all $\mathcal{A}$-functions, and the induced $\mathcal{A}$-structures on $F_{\mathrm{alg}}$ inside $K_{1,\mathrm{alg}}$ and $K_{2,\mathrm{alg}}$ agree (cf.\ \cite[Theorem 4.5.11]{CL11}). Replacing $F$ by $\widetilde{F}_1$, we may assume that $F$ is Henselian and relatively algebraically closed in $K_1$.
+
+\emph{Reduction to a nontrivially valued base.}
+If both $K_1$ and $K_2$ are trivially valued, the analytic structure is polynomial \cite[Remark 4.5.1]{CL11} and pure Denef--Pas quantifier elimination already finishes the proof. Otherwise, $\Gamma_{K_1} \equiv \Gamma_{K_2}$ implies that both $K_1$ and $K_2$ are nontrivially valued. Suppose $F$ is still trivially valued (which can happen only when $A_{0,0} = \mathbb{Q}$ and $I = \{0\}$). Choose $u_1 \in \mathfrak{m}_{K_1} \setminus \{0\}$. By pure Pas quantifier elimination and saturation, pick $u_2 \in \mathfrak{m}_{K_2} \setminus \{0\}$ realizing the same pure $\mathcal{L}_{\mathrm{Pas}}$-type over $(F, k_0, \Gamma_0)$.
+
+Over the trivially valued field $F$, the extended system $\mathcal{A}(F)$ of \cite[Remarks 4.5.5 and 4.5.8]{CL11} satisfies $\mathcal{A}(F)_{m,0} = F[\xi]$. By monomial Weierstrass division in one open variable $\rho$, every nonzero series $f(\rho) \in \mathcal{A}(F)_{0,1}$ factors as $f(\rho) = \rho^a (c + \rho g(\rho))$ with $a \ge 0$, $c \in F^\times$, and $g \in \mathcal{A}(F)_{0,1}$. Evaluation at $u_i$ is therefore injective on $\mathcal{A}(F)_{0,1}$, with $v(f(u_i)) = a v(u_i)$ and $\mathrm{ac}(f(u_i)) = c \cdot \mathrm{ac}(u_i)^a$.
+
+Set $F_i' := \operatorname{Frac}(\mathcal{A}(F)_{0,1}(u_i)) \subset K_i$. This subfield is closed under every $\mathcal{A}$-function: elements of $\mathcal{O}_{K_i}$ cancel powers of $\rho$ and invert $c + \rho g$ inside $\mathcal{A}(F)_{0,1}$ by Weierstrass division, while elements of $\mathfrak{m}_{K_i}$ keep a positive power of $\rho$, so compositions stay in $\mathcal{A}(F)_{0,1}$ \cite[Proposition 4.5.3]{CL11}. Passing to $F_1' \cong F_2'$ and taking relative algebraic closure once more, we may assume that $F$ is nontrivially valued, Henselian, and relatively algebraically closed in $K_1$.
+
+\emph{Valuation comparisons for one transcendental element.}
+If $y_1 \in F$, set $y_2 = y_1$ and we are done. Otherwise $y_1$ is transcendental over $F$. Replacing $y_1$ by $y_1^{-1}$ if $v(y_1) < 0$, we may assume $y_1 \in \mathcal{O}_{K_1}$. By \cite[Theorem 4.1]{Pas89} and saturation of $K_2$, choose $y_2 \in \mathcal{O}_{K_2}$ (also transcendental over $F$) with the same pure $\mathcal{L}_{\mathrm{Pas}}$-type over $(F, k_0, \Gamma_0)$. Because auxiliary-sort variables do not appear inside valued-field terms, it suffices to show that every $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}(F)$-term $\tau(y)$ (including differences of terms) satisfies
+\[\begin{gathered}
+  \tau(y_1) = 0 \iff \tau(y_2) = 0, \\
+  \big(v(\tau(y_1)), \mathrm{ac}(\tau(y_1))\big) \text{ and } \big(v(\tau(y_2)), \mathrm{ac}(\tau(y_2))\big) \text{ realize the same } (\mathrm{RF}, \mathrm{VG})\text{-type over } (k_0, \Gamma_0).
+\end{gathered}\]
+In fact, we will find a rational function $d R(y) \in F(y)$ matching both $v(\tau(y_\nu))$ and $\mathrm{ac}(\tau(y_\nu))$ for $\nu = 1, 2$.
+
+We first prove a valuation-comparison claim: for any $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}(F)$-terms $\tau(y)$ and $\sigma(y)$,
+\[
+  |\tau(y_1)| < |\sigma(y_1)| \iff |\tau(y_2)| < |\sigma(y_2)|,
+\]
+and the same equivalence holds for $\le$ and $= 0$. Work inside the algebraic closures $K_{1,\mathrm{alg}}$ and $K_{2,\mathrm{alg}}$. By \cite[Theorem 5.5.3 \& Remark 5.5.4]{CL11} over $F$ (cf.\ \cite[Remark A.1.9 \& Proposition A.1.10]{CL17}), outside a finite set $S_\nu \subset K_{\nu,\mathrm{alg}}$, the ring $\mathcal{O}_{K_{\nu,\mathrm{alg}}}$ is covered by finitely many $F$-annuli on which $\tau(y) = R_1(y) E_1(y)$ and $\sigma(y) = R_2(y) E_2(y)$, with $R_1, R_2 \in F(y)$ and strong units $E_1, E_2$ \cite[Definition 5.1.4]{CL11}.
+
+We descend both the exceptional sets and the strong-unit valuations to $F$. Induct on term complexity to verify that every $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}(F)$-term is continuous in the valuation topology on each $F$-annulus away from finitely many $F$-algebraic points. Analytic functions are continuous on their clopen domains by divided differences in $\mathcal{A}(F)$. For totalized inversion $u(y)^{-1}$, away from prior $F$-algebraic exceptions and zeros or poles of $R_u \in F(y)$ on a piece, we have $|u(y)| = |c_u \cdot R_u(y)|$ off finitely many ambient points for some $c_u \in K_{\nu,\mathrm{alg}}^\times$, since $\Gamma_{K_{\nu,\mathrm{alg}}}$ is divisible. Any nonempty $F$-annulus is open and remains dense after deleting finitely many points. Continuity of $u$ and $R_u$ therefore extends this equality to all non-algebraic points of the piece: either $R_u \equiv 0$ (so $u \equiv 0$ off earlier $F$-algebraic exceptions) or $|u(y)| = |c_u \cdot R_u(y)| > 0$ off earlier $F$-algebraic exceptions and zeros or poles of $R_u$. Hence $u^{-1}$ is continuous off finitely many $F$-algebraic points, and non-algebraic ambient exceptions never affect valuation comparisons.
+
+On any piece where $\tau$ (resp.\ $\sigma$) is not identically zero, we have $R_1 \not\equiv 0$ (resp.\ $R_2 \not\equiv 0$), and $|E_1(y)|$ is constant away from finitely many $F$-algebraic points. Every nonempty $F$-annulus is infinite, and $F_{\mathrm{alg}} \preceq K_{\nu,\mathrm{alg}}$ in pure $\mathrm{ACVF}$. Pick $y_0 \in F_{\mathrm{alg}}$ in the piece avoiding all exceptions as well as the zeros and poles of $R_1$. By relative algebraic closure, $\tau(y_0) \in F_{\mathrm{alg}}^\times$, so
+\[
+  v(E_1(y_0)) = v\big(\tau(y_0)/R_1(y_0)\big) \in v(F_{\mathrm{alg}}^\times) = \mathbb{Q} \cdot v(F^\times).
+\]
+
+Choose an integer $\ell_1 \ge 1$ divisible by both the strong-unit exponent of $E_1$ and the denominator of $v(E_1(y_0))$ over $v(F^\times)$. Then $|(\tau(y)/R_1(y))^{\ell_1}| = |E_1(y)|^{\ell_1} = |c_1|$ for some $c_1 \in F^\times$ off $F$-algebraic exceptions, and similarly $|E_2(y)|^{\ell_2} = |c_2|$ for some $c_2 \in F^\times$. Clearing the powers $\ell_1, \ell_2$ and all denominators expresses $|\tau(y)| < |\sigma(y)|$ (outside finitely many roots of nonzero $F$-polynomials) by a polynomial valuation formula $\Phi_\nu(y)$ over $F$ in $K_{\nu,\mathrm{alg}}$ ($\nu = 1, 2$). Even if $\Phi_1$ and $\Phi_2$ differ syntactically, they agree on $F_{\mathrm{alg}}$ outside the union of their finite $F$-algebraic exceptional sets because the $\mathcal{A}$-structures on $F_{\mathrm{alg}}$ match. Exclude those exceptions and poles using nonzero $F$-polynomial inequations. Model-completeness of $\mathrm{ACVF}$ then transfers $\Phi_1(y) \leftrightarrow \Phi_2(y)$ from $F_{\mathrm{alg}}$ to $K_{1,\mathrm{alg}}$ and $K_{2,\mathrm{alg}}$. Because $y_1$ and $y_2$ are transcendental over $F$ and share the same pure $\mathcal{L}_{\mathrm{Pas}}$-type over $F$, we obtain $\Phi_1(y_1) \leftrightarrow \Phi_2(y_2)$. This proves the valuation-comparison claim.
+
+\emph{Matching the angular component.}
+Fix a term $\tau(y)$. If $\tau(y_1) = 0$, then $\tau(y_2) = 0$ by the claim above. Assume now that $\tau(y_1) \neq 0$. On the $F$-annulus piece in $K_{1,\mathrm{alg}}$ containing $y_1$, write $\tau(y) = R(y) E(y)$ with $R \in F(y)$ nonvanishing at $y_1$, together with $c \in F^\times$ and $\ell \ge 1$ as above. Define
+\[
+  W(y) := c^{-1}\big(\tau(y)/R(y)\big)^\ell = c^{-1} E(y)^\ell.
+\]
+Away from finitely many $F$-algebraic points, $W(y)$ has valuation $0$ and takes only finitely many residues in $k_{K_{1,\mathrm{alg}}}^\times$ (by \cite[Definition 5.1.4]{CL11}, with continuity excluding stray residues at finitely many ambient points). At any non-exceptional $y_0 \in F_{\mathrm{alg}}$ in the piece, we have $W(y_0) \in \mathcal{O}_{F_{\mathrm{alg}}}^\times$, so its residue $\overline{W(y_0)}$ is algebraic over $k_F$. Pick a nonzero polynomial $\bar{P} \in k_F[\xi]$ vanishing on those finitely many residues, and lift it to $P \in \mathcal{O}_F[\xi]$. Then $|P(W(y))| < 1$ holds on $F_{\mathrm{alg}}$ outside finitely many $F$-algebraic points. By the polynomial valuation description and $\mathrm{ACVF}$ model-completeness, this inequality transfers to $K_{1,\mathrm{alg}}$ outside finitely many $F$-algebraic points, and in particular holds at $y_1$. Hence $\eta := \overline{c^{-1} E(y_1)^\ell} = \overline{W(y_1)} \in k_{K_1}^\times$ is algebraic over $k_F$.
+
+Recall that $F$ is Henselian, relatively algebraically closed in $K_1$, and of residue characteristic $0$. Lift the separable minimal polynomial of $\eta$ over $k_F$ to $\mathcal{O}_F[X]$. By Hensel's lemma in $K_1$, it has a root in $\mathcal{O}_{K_1}$ algebraic over $F$, hence in $\mathcal{O}_F$, so $\eta \in k_F^\times$. Choose $u \in \mathcal{O}_F^\times$ with residue $\bar{u} = \eta$. Then $(cu)^{-1} E(y_1)^\ell \in 1 + \mathfrak{m}_{K_1}$, and by Henselianity in residue characteristic $0$ it has a unique $\ell$-th root $w_1 \in 1 + \mathfrak{m}_{K_1}$. Put $d := E(y_1)/w_1 \in K_1^\times$. Then $d^\ell = cu \in F^\times$, so $d \in F^\times$ by the relative algebraic closure of $F$ in $K_1$.
+
+Because $E(y_1) / d = w_1 \in 1 + \mathfrak{m}_{K_1}$, we have
+\[
+  |\tau(y_1) - d R(y_1)| < |d R(y_1)|.
+\]
+Apply the valuation-comparison claim above to $\tau(y) - d R(y)$ and $d R(y)$ to conclude
+\[
+  |\tau(y_2) - d R(y_2)| < |d R(y_2)|.
+\]
+Therefore, for both $\nu = 1$ and $\nu = 2$,
+\[
+  v(\tau(y_\nu)) = v(d R(y_\nu)) \qquad \text{and} \qquad \mathrm{ac}(\tau(y_\nu)) = \mathrm{ac}(d R(y_\nu)).
+\]
+Since $d R(y) \in F(y)$ and $y_1, y_2$ share the same pure $\mathcal{L}_{\mathrm{Pas}}$-type over $(F, k_0, \Gamma_0)$, all valuations and angular components of $\mathcal{L}_{\mathrm{Pas}, \mathcal{A}}(F)$-terms at $y_1$ and $y_2$ realize the same $(\mathrm{RF}, \mathrm{VG})$-type over $(k_0, \Gamma_0)$. This completes the back-and-forth step.
+\end{proof}
+
+
+\begin{maintheorem}[The Canonical Exponential Ax--Kochen--Ershov Transfer Principle]\label{thm:3}
+\leavevmode
+\begin{enumerate}
+\item (General equicharacteristic-$0$ exponential AKE.) Let $(K, v, \sigma^K)$ and $(L, w, \sigma^L)$ be Henselian valued fields of residue characteristic $0$ with arbitrary value groups $\Gamma_K, \Gamma_L$, discrete or non-discrete. Suppose both carry coordinate-injection-compatible separated analytic $\mathcal{G}$-structures in the sense of Theorem 6.1, i.e.\ satisfying \cite[Definition 4.1.6]{CL11} together with permutation covariance in the closed and open blocks. Then
+\[
+  (K, v, \sigma^K) \equiv_{\mathcal{L}_{\mathcal{G}}} (L, w, \sigma^L) \iff k_K \equiv k_L \;\text{ and }\; \Gamma_K \equiv \Gamma_L.
+\]
+Restricting to the canonical exponential language $\mathcal{L}_{\exp} = \{+, -, \cdot, 0, 1, \exp|_{\mathfrak{m}}\}$, where $\exp|_{\mathfrak{m}} := \sigma_{0,1}(\exp(\rho_1))$ denotes the interpreted formal exponential series (which need not converge in the full valuation topology for higher-rank value groups), it follows that $k_K \equiv k_L$ and $\Gamma_K \equiv \Gamma_L$ imply $(K, +, \cdot, \exp|_{\mathfrak{m}}) \equiv (L, +, \cdot, \exp|_{\mathfrak{m}})$.
+\item (Asymptotic $p$-adic transfer.) Let $\mathcal{U}$ be any nonprincipal ultrafilter on the odd primes $\{p \ge 3\}$, and put $\mathbb{F}_{\mathcal{U}} := \prod_{p \ge 3} \mathbb{F}_p / \mathcal{U}$. Then
+\[
+  \prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}}) / \mathcal{U} \;\equiv_{\mathcal{L}_{\exp}}\; (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}}).
+\]
+The same holds in the uniformizer-scaled language $\mathcal{L}_E = \{+, -, \cdot, 0, 1, \varpi, E\}$ with $E(x) = \exp(\varpi x)$ on $\mathcal{O}$ ($\varpi = p$ in $\mathbb{Q}_p$ and $\varpi = t$ in $\mathbb{F}_{\mathcal{U}}((t))$):
+\[
+  \prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, p, E_p) / \mathcal{U} \;\equiv_{\mathcal{L}_E}\; (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, t, \exp(tx)).
+\]
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+(1) For the forward implication ($\implies$), observe that $k_K$ and $\Gamma_K$ are $0$-interpretable in both $(K, v)$ and $(K, +, \cdot, \exp|_{\mathfrak{m}})$ because $x \in \mathfrak{m} \iff \exp(x) \neq 0$.
+
+For the reverse implication ($\Longleftarrow$), pass to $\aleph_1$-saturated elementary extensions $K^* \succeq_{\mathcal{L}_{\mathcal{G}}} K$ and $L^* \succeq_{\mathcal{L}_{\mathcal{G}}} L$. All axioms of a coordinate-injection-compatible separated analytic $\mathcal{G}$-structure (\cite[Definition 4.1.6]{CL11} together with permutation covariance in both variable blocks) are first-order in $\mathcal{L}_{\mathcal{G}}$. Thus $K^*$ and $L^*$ are still equicharacteristic-$0$ Henselian valued fields equipped with such structures. Since the value group $\Gamma$ is torsion-free, the unit group $\mathcal{O}^\times$ is pure in $(K^*)^\times$, and $\aleph_1$-saturation makes it algebraically compact. We therefore obtain multiplicative cross-sections $s : \Gamma \to (K^*)^\times$ and induced angular component maps $\mathrm{ac}_{K^*}$ and $\mathrm{ac}_{L^*}$, turning $K^*$ and $L^*$ into models of $T_{\mathrm{Pas}, \mathcal{G}}$.
+
+By Theorem 6.1, every $\mathcal{L}_{\mathrm{Pas}, \mathcal{G}}$-sentence is equivalent modulo $T_{\mathrm{Pas}, \mathcal{G}}$ to a Boolean combination of pure $\mathrm{RF}$- and $\mathrm{VG}$-sentences. From $k_{K^*} \equiv k_K \equiv k_L \equiv k_{L^*}$ and $\Gamma_{K^*} \equiv \Gamma_K \equiv \Gamma_L \equiv \Gamma_{L^*}$, we deduce $K^* \equiv_{\mathcal{L}_{\mathrm{Pas}, \mathcal{G}}} L^*$, and hence $K \equiv_{\mathcal{L}_{\mathcal{G}}} L$.
+
+(2) Put $K_{\mathcal{U}} := \prod_{p \ge 3} \mathbb{Q}_p / \mathcal{U}$. Its valuation ring is $\mathcal{O}_{K_{\mathcal{U}}} = \prod_{p \ge 3} \mathbb{Z}_p / \mathcal{U}$ and its maximal ideal is $\mathfrak{m}_{K_{\mathcal{U}}} = \prod_{p \ge 3} p\mathbb{Z}_p / \mathcal{U}$. The residue field is the characteristic-$0$ field $\mathbb{F}_{\mathcal{U}}$, the value group is $\Gamma_{\mathcal{U}} = \prod_{p \ge 3} \mathbb{Z} / \mathcal{U} \equiv \mathbb{Z}$, and $K_{\mathcal{U}}$ is Henselian by \L{}o\'s's theorem.
+
+For each $f \in \mathcal{G}_{m,n}$, Lemma 5.3 gives a threshold $P(f)$ such that $f$ converges strictly to $f^{(p)} : \mathbb{Z}_p^m \times (p\mathbb{Z}_p)^n \to \mathbb{Z}_p$ for every $p > P(f)$. Define $\sigma_{m,n}^{\mathcal{U}}(f)$ componentwise as $f^{(p)}$ for $p > P(f)$ and $0$ for $p \le P(f)$. This endows $K_{\mathcal{U}}$ with a coordinate-injection-compatible separated analytic $\mathcal{G}$-structure in which $\sigma_{0,1}^{\mathcal{U}}(\exp(\rho_1)) = (\exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}})/\mathcal{U}$. Meanwhile, $\mathbb{F}_{\mathcal{U}}((t))$ carries its canonical coordinate-injection-compatible formal power series $\mathcal{G}$-structure, with residue field $\mathbb{F}_{\mathcal{U}}$, value group $\mathbb{Z} \equiv \Gamma_{\mathcal{U}}$, and $\sigma_{0,1}^{\mathrm{Lau}}(\exp(\rho_1)) = \exp|_{\mathfrak{m}}$. Part (1) therefore yields $K_{\mathcal{U}} \equiv_{\mathcal{L}_{\mathcal{G}}} \mathbb{F}_{\mathcal{U}}((t))$, and restricting the language gives $K_{\mathcal{U}} \equiv_{\mathcal{L}_{\exp}} \mathbb{F}_{\mathcal{U}}((t))$.
+
+For the uniformizer-scaled language $\mathcal{L}_E$, take any uniformizer $\varpi \in \mathbb{F}_{\mathcal{U}}((t))$ with $v(\varpi) = 1$. The continuous $\mathbb{F}_{\mathcal{U}}$-algebra automorphism $\Phi_\varpi(\sum c_n t^n) = \sum c_n \varpi^n$ maps $t$ to $\varpi$, preserves $\mathfrak{m}$, and commutes with $\exp(y) = \sum_{n=0}^\infty y^n / n!$. Rewrite any $\mathcal{L}_E$-sentence $\theta(\varpi)$ as an $\mathcal{L}_{\exp}(\varpi)$-formula via $E(x) = \exp(\varpi x)$ on $\mathcal{O}$. Then $\mathbb{F}_{\mathcal{U}}((t)) \models \theta(t)$ if and only if
+\[
+  \mathbb{F}_{\mathcal{U}}((t)) \models \forall \varpi \, \big(v(\varpi) = 1 \to \theta(\varpi)\big).
+\]
+Notice that $v(\varpi) = 1$ is $0$-definable in $\mathcal{L}_{\exp}$ by $\varpi \in \mathfrak{m} \land \varpi \neq 0 \land \forall z \in \mathfrak{m}\,\exists a \in \mathcal{O}\,(z = a \varpi)$. This universal sentence therefore transfers to $K_{\mathcal{U}}$. Instantiating $\varpi = (p)/\mathcal{U}$ shows that $(\mathbb{F}_{\mathcal{U}}((t)), t, \exp(tx)) \models \theta$ implies $(K_{\mathcal{U}}, p, E_p) \models \theta$. Applying the same reasoning to $\neg \theta$ gives $(K_{\mathcal{U}}, p, E_p) \equiv_{\mathcal{L}_E} (\mathbb{F}_{\mathcal{U}}((t)), t, \exp(tx))$.
+\end{proof}
+
+
+
+\section{Proof of Theorem 4: Computable Strictly Convergent Gevrey System \texorpdfstring{$\mathcal{W}_{\exp}$}{W\_exp}, Faithful-Flat Separated Extension, and Decidable Zero-Testing}\label{sec:thm4}
+
+To prove effective decidability of $\operatorname{Th}(k((t)), +, \cdot, \exp|_{\mathfrak{m}})$ and $\operatorname{Th}_{\mathrm{asymp}}(\{(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})\}_{p \ge 3})$, and to obtain the explicit prime bound $P(\varphi)$ in Theorem 5, we build a countable, computably presented strictly convergent Gevrey pre-Weierstrass system $\mathcal{W}_{\exp} = \{W_m\}_{m \ge 0} \subseteq \{\mathcal{G}_{m,1}\}_{m \ge 0}$ over a discrete valuation ring $(W_0, tW_0)$.
+
+
+\begin{definition}[The strictly convergent Gevrey system $\mathcal{W}_{\exp}$]\label{def:7-1}
+Put $E(\xi) := \exp(t\xi) = \sum_{n=0}^\infty \frac{t^n}{n!} \xi^n \in \mathcal{G}_{1,1} \subset \mathbb{Q}[\xi][[t]]$. We define an increasing chain of countable $\mathbb{Q}$-subalgebras $W_m^{(0)} \subseteq W_m^{(1)} \subseteq \cdots \subseteq \mathcal{G}_{m,1}$ inductively. Start with
+\[
+  W_m^{(0)} := \mathbb{Q}[t, \xi_1, \dots, \xi_m, E(\xi_1), \dots, E(\xi_m)].
+\]
+Given $\{W_m^{(k)}\}_{m \ge 0}$, let $W_m^{(k+1)}$ be the $\mathbb{Q}$-subalgebra of $\mathcal{G}_{m,1}$ generated by the following elements:
+\begin{enumerate}
+\item $W_m^{(k)}$, together with coordinate inclusions $W_{m'}^{(k)} \hookrightarrow W_m^{(k+1)}$ ($m' \le m$) and variable permutations;
+\item substitutions $f(h_1(\xi, t), \dots, h_r(\xi, t), t)$ for $f \in W_r^{(k)}$ and $h_1, \dots, h_r \in W_m^{(k)}$;
+\item exact $t$-quotients $t^{-1} f$ whenever $f \in W_m^{(k)}$ satisfies $f(\xi, 0) = 0$;
+\item inverses $u^{-1}$ whenever $u \in W_m^{(k)}$ has constant reduction $u(\xi, 0) \in \mathbb{Q}^\times$;
+\item for $f, g \in W_m^{(k)}$ with $g$ regular in $\xi_m$ of degree $d$ (so $g(\xi, 0) \in \mathbb{Q}[\xi_1, \dots, \xi_m]$ is monic in $\xi_m$ of degree $d$), the unique $\xi_m$-Weierstrass quotient $q \in \mathcal{G}_{m,1}$ (placed in $W_m^{(k+1)}$) and remainder coefficients $r_0, \dots, r_{d-1} \in \mathcal{G}_{m-1, 1}$ (placed in $W_{m-1}^{(k+1)}$) satisfying $f = qg + \sum_{j=0}^{d-1} r_j(\xi', t)\xi_m^j$;
+\item partial derivatives $\partial f / \partial \xi_i$ ($1 \le i \le m$) and $\partial f / \partial t$ for $f \in W_m^{(k)}$.
+\end{enumerate}
+Finally, set $W_m := \bigcup_{k=0}^\infty W_m^{(k)}$ and $\mathcal{W}_{\exp} := \{W_m\}_{m \ge 0}$.
+\end{definition}
+
+\begin{proposition}[Effective Gevrey bounds, Noetherianity, and faithful-flat separated extension $\mathcal{W}_{\exp}^H$]\label{pro:7-2}
+\leavevmode
+\begin{enumerate}
+\item Every $f \in W_m$ lies in $\mathcal{G}_{m,1}$. From any formal construction tree $\tau$ of $f$ in Definition 7.1, one can compute valid Gevrey parameters $(B(\tau), C(\tau), S(\tau))$ and a prime threshold $P(\tau) := \max(\{2\} \cup \allowbreak S(\tau) \cup \allowbreak \{\lfloor C(\tau)\rfloor + 1\})$ such that $f(\xi, p) \in \allowbreak \mathbb{Z}_p\langle \xi_1, \dots, \xi_m\rangle$ for all primes $p > P(\tau)$.
+\item The ring $W_0$ is a discrete valuation ring with uniformizer $t$ and residue field $\mathbb{Q}$. Every $W_r$ ($r \ge 0$) is Noetherian.
+\item The family $\mathcal{W}_{\exp} = \{W_m\}_{m \ge 0}$ is a good strictly convergent pre-Weierstrass system over $(W_0, tW_0)$ in the sense of Cluckers--Lipshitz \cite[Definitions 3.1.2--3.1.4 and Definition 3.3.5]{CL17}. By \cite[Proposition 3.3.7 and Lemma 3.3.6]{CL17}, $\mathcal{W}_{\exp}$ extends to a separated Weierstrass system $\mathcal{W}_{\exp}^H$. Every Henselian valued field with a coordinate-injection-compatible strictly convergent $\mathcal{W}_{\exp}$-structure expands uniquely to a coordinate-injection-compatible separated $\mathcal{W}_{\exp}^H$-structure, preserving all coordinate-injection-compatible Henselian analytic substructures \cite[Lemma-Definition 3.2.8]{CL17}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) We argue by structural induction on the construction tree $\tau$. For the basic generators, we assign parameters as follows: $t$ and each $\xi_i$ take $(1, 0, \emptyset)$; a rational constant $q \in \mathbb{Q}$ takes $(0, 0, \{p : v_p(q) < 0\})$; and $E(\xi_i)$ takes $(1, 1, \emptyset)$. Sums take $(\max(B_1, B_2), \max(C_1, C_2), S_1 \cup S_2)$, while products take $(B_1 + B_2, \max(C_1, C_2), S_1 \cup S_2)$.
+
+Consider next a substitution $f(h_1, \dots, h_r, t)$. Put $B_h := \max_i B(h_i)$, $C_h := \max_i C(h_i)$, and $S_h := \bigcup_i S(h_i)$. Expanding each term $P_j(h_1, \dots, h_r) t^j$ in powers of $t$, we find for every $k \ge 0$ and every prime $p \notin S(f) \cup S_h$ that
+\[
+  \deg_\xi\big([t^k]\big) \le B_h(B(f) + 1)(1 + k), \qquad v_p\big([t^k]\big) \ge -\frac{\max(C(f), C_h)\, k}{p-1}.
+\]
+For exact $t$-division $t^{-1}f$ when $P_0 = 0$, the triple $(2B(f), 2C(f), S(f) \cup \{p : v_p(P_1) < 0\})$ is valid.
+
+Now take a unit inverse $u^{-1}$, where $u = c + t w$ with $c \in \mathbb{Q}^\times$. Expand $u^{-1} = c^{-1}\sum_{j \ge 0} (-c^{-1}(u - c))^j$. For every $k \ge 1$, the bound $\deg_\xi([t^k](u-c)) \le B(u)(1+k) \le 2B(u)k$ is subadditive under powers, so $B' = 2B(u)$, $C' = C(u)$, and $S' = S(u) \cup \{p : v_p(c) \neq 0\}$ work. For $\xi_m$-Weierstrass division $f = qg + r$, write $g(\xi, 0) = \xi_m^d + \sum_{k < d} a_k(\xi')\xi_m^k$ (up to a nonzero rational scalar factor, with $a_k(\xi') \in \mathbb{Q}[\xi_1, \dots, \xi_{m-1}]$), and pick $\xi$-weights $\vec{\eta}$ with $\eta_m > (\max_{k<d} \deg a_k + 1)\max_{i<m}\eta_i$ so that $\xi_m^d$ is the unique minimum-weight monomial of $g(\xi, 0)$. Choose $K_1$ large enough relative to $C(f), C(g), B(f), B(g)$, and $\vec{\eta}$ across all positive $t$-degrees, and read off computable parameters $(B', C', S')$ from Theorem 5.4 and Lemma 5.2(2). Finally, the derivatives $\partial_{\xi_i}$ and $\partial_t$ multiply coefficients by integers and never lower $v_p$, with $\partial_t$ shifting $k \mapsto k-1$ just like $t$-division.
+
+(2) Let $f(t) \in W_0 \subset \mathbb{Q}[[t]]$ be nonzero, and set $r := v_t(f) \ge 0$. Applying operation (3) $r$ times gives $u := t^{-r} f \in W_0$ with $u(0) \in \mathbb{Q}^\times$, which is a unit in $W_0$ by operation (4). Hence $W_0$ is a discrete valuation ring with uniformizer $t$ and residue field $\mathbb{Q}$.
+
+We prove that $W_r$ is Noetherian by induction on $r \ge 0$, the base case $r = 0$ being settled above. Let $\mathfrak{a} \subseteq W_r$ be any nonzero ideal. Since $\bigcap_{k \ge 0} t^k W_r = (0)$, there is a largest integer $s \ge 0$ with $\mathfrak{a} \subseteq t^s W_r$. By exact $t$-division, the ideal $\mathfrak{a}' := t^{-s}\mathfrak{a} \subseteq W_r$ contains an element $g$ with $g(\xi, 0) \in \mathbb{Q}[\xi] \setminus \{0\}$. After an invertible $\mathbb{Q}$-linear change of the variables $\xi_1, \dots, \xi_r$ (which induces an automorphism of $W_r$ by operation (2)) and scalar normalization, $g$ becomes $\xi_r$-regular of some degree $d \ge 0$. By operation (5), the powers $1, \xi_r, \dots, \xi_r^{d-1}$ span $W_r / g W_r$ over $W_{r-1}$. By the induction hypothesis, $W_r / g W_r$ is a Noetherian $W_{r-1}$-module. Therefore $\mathfrak{a}' / g W_r$, $\mathfrak{a}'$, and $\mathfrak{a} = t^s \mathfrak{a}'$ are all finitely generated.
+
+(3) We verify the hypotheses of \cite[Definitions 3.1.2--3.1.4 and Proposition 3.3.7]{CL17} over $(W_0, I)$, where $I = t W_0$. Operations (1)--(6) immediately supply \cite[Definition 3.1.2]{CL17} and strictly convergent Weierstrass division. Weierstrass preparation for a $\xi_m$-regular element $g \in W_m$ of degree $d$ follows by dividing $\xi_m^d$ by $g$: writing $\xi_m^d = q g + r$, we have $q(\xi, 0) = 1$, so $q \in W_m^\times$ and $g = q^{-1}(\xi_m^d - r)$.
+
+For coefficient extraction \cite[Definition 3.1.4(v)]{CL17} ($W_r \subseteq W_0[[\xi]]$), combine operation (6) with evaluation at $0$ via operation (2): if $f(\xi', \xi'', t) = \sum_\mu f_\mu(\xi', t)(\xi'')^\mu \in W_{m+m''}$, then
+\[
+  f_\mu(\xi', t) = (\mu!)^{-1} \partial_{\xi''}^\mu f(\xi', 0, t) \in W_m.
+\]
+Evaluation inside $\mathbb{Q}((t))$ gives faithful constants \cite[Definition 3.1.4(viii)]{CL17}.
+
+Next we check weak Noetherianity \cite[Definition 3.1.4(viiWNP)]{CL17}. Let $f = \sum_{\mu \in \mathbb{N}^r} a_\mu \xi^\mu \in W_r$ with $a_\mu \in W_0$, and set $\mathfrak{c} := (a_\mu \xi^\mu : \mu \in \mathbb{N}^r) \subseteq W_r$. By part (2), $W_r$ is Noetherian, so $\mathfrak{c} = (a_\mu \xi^\mu : \mu \in J_0)$ for some finite set $J_0 \subset \mathbb{N}^r$. By operation (4), every element $1 + t a \in W_r$ is a unit, whence $t \in \operatorname{Jac}(W_r)$. By operation (3), $t^k W_r = W_r \cap t^k \mathbb{Q}[\xi][[t]]$. The $t$-adic completion $\widehat{W}_r^{(t)} = \mathbb{Q}[\xi][[t]]$ is therefore faithfully flat over $W_r$, which implies $f \in \mathfrak{c} \widehat{W}_r^{(t)} \cap W_r = \mathfrak{c}$. By the Artin--Rees lemma in $W_r$, there exists $s \ge 1$ such that $t^{s+1} W_r \cap \mathfrak{c} \subseteq t \mathfrak{c}$. Since $f \in \mathcal{G}_{r,1}$ satisfies $\deg_\xi([t^k] f) \le B(1+k)$, only finitely many multi-indices $\mu$ satisfy $v_t(a_\mu) \le s$. Set $J := J_0 \cup \{\mu \in \mathbb{N}^r : v_t(a_\mu) \le s\}$. Then the tail $h := f - \sum_{\mu \in J} a_\mu \xi^\mu$ satisfies
+\[
+  h \in t^{s+1} W_r \cap \mathfrak{c} \subseteq t \mathfrak{c} = \sum_{\mu \in J_0} a_\mu \xi^\mu (t W_r),
+\]
+yielding $f = \sum_{\mu \in J} a_\mu \xi^\mu (1 + g_\mu)$ with $g_\mu \in t W_r$. Hence $\mathcal{W}_{\exp}$ is a strictly convergent pre-Weierstrass system over $(W_0, tW_0)$.
+
+It remains to verify faithful flatness in \cite[Proposition 3.3.7]{CL17}. Write $A_{m,n} := W_{m+n}$ with its last $n$ variables denoted $\rho = (\rho_1, \dots, \rho_n)$, and set $r := m + n$, $R := A_{m,n} = W_r$, $S := 1 + (\rho)R$, and $J := (t, \rho) S^{-1} R$. We first check that $J \subseteq \operatorname{Jac}(S^{-1}R)$. Take any $a, b_i \in R$. By operation (4), $1 + ta \in R^\times$, so
+\[
+  1 + t a + \sum_{i=1}^n \rho_i b_i = (1 + ta)\!\left(1 + \sum_{i=1}^n \rho_i (1+ta)^{-1}b_i\right) \in R^\times \cdot S \subseteq (S^{-1}R)^\times.
+\]
+Clearing $S$-denominators shows that $1 + J \subseteq (S^{-1}R)^\times$, and hence $J \subseteq \operatorname{Jac}(S^{-1}R)$.
+
+Now put $B_{m,n} := \mathbb{Q}[[t]]\langle \xi \rangle[[\rho]]$, so that $I B_{0,0} = (t)\mathbb{Q}[[t]]$. Fix an integer $N \ge 1$. We claim that both $S^{-1}R / J^N$ and $B_{m,n} / (t, \rho)^N B_{m,n}$ identify canonically with polynomials in $(t, \rho)$ of total degree $< N$ over $\mathbb{Q}[\xi]$. Clearly any $f \in R$ reduces to such a polynomial modulo $(t, \rho)^N$. Conversely, if all $(t, \rho)$-coefficients of $f$ of total degree $< N$ vanish, then repeated monomial Weierstrass division in $\rho_1, \dots, \rho_n$ (by operation (5)) followed by exact $t$-division of the finitely many coefficient remainders (by operation (3)) puts $f \in (t, \rho)^N R$. Notice also that $S$ is already invertible modulo $(t, \rho)^N R$.
+
+Thus $B_{m,n}$ is the $J$-adic completion of the Noetherian ring $S^{-1}R$. Because $J \subseteq \operatorname{Jac}(S^{-1}R)$, $B_{m,n}$ is faithfully flat over $(A_{m,n})_{1+(\rho)A_{m,n}} = S^{-1}R$. Since $\mathcal{B} = \{B_{m,n}\}$ is a separated Weierstrass system over $(\mathbb{Q}[[t]], (t))$ \cite[Example 4.4(1)]{CL11}, \cite[Proposition 3.3.7]{CL17} implies that $\mathcal{W}_{\exp}$ is a good strictly convergent pre-Weierstrass system with separated extension $\mathcal{W}_{\exp}^H$. By \cite[Lemma 3.3.6]{CL17}, every Henselian model carrying a coordinate-injection-compatible strict $\mathcal{W}_{\exp}$-structure expands uniquely to a coordinate-injection-compatible separated $\mathcal{W}_{\exp}^H$-structure. Indeed, permuting the inputs of a presenting Henselian system \cite[\S3.2--\S3.3, Lemma-Definition 3.2.8 and Definition 3.3.5]{CL17} yields the permuted value by strict compatibility and uniqueness of the Henselian root, and the same uniqueness in \cite[Lemma-Definition 3.2.8]{CL17} preserves all coordinate-injection-compatible Henselian analytic substructures.
+\end{proof}
+
+
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\scriptsize, >=Stealth, execute at begin picture={\thickmuskip=3mu \medmuskip=2mu \thinmuskip=1.5mu}]
+  \definecolor{newdark}{RGB}{18,104,58}
+  \definecolor{priorpale}{RGB}{214,240,222}
+  \definecolor{opengray}{RGB}{236,238,242}
+  \definecolor{openborder}{RGB}{120,128,140}
+  \definecolor{nonred}{RGB}{182,36,36}
+  \definecolor{softred}{RGB}{248,224,224}
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 9.06) {(a) Non-circular zero-testing in $\mathcal{W}_{\exp}$ via Ax's differential Schanuel theorem (Theorem~\ref{thm:7-3})};
+
+  \node[rounded corners=3pt, fill=white, draw=openborder, very thick, text width=2.92cm, minimum height=2.92cm, align=center, font=\fontsize{5.5}{6.5}\selectfont, inner sep=4.5pt] (z0) at (1.62, 7.18) {
+    \textbf{Input Tree $\tau \in \mathsf{Syn}_m$}\\[3pt]
+    Built from $t, \xi_i, E(\xi_i)$\\
+    via ops.\ (1)--(6)\\
+    representing\\
+    $f_\tau(\xi, t) \in W_m$
+  };
+
+  \node[rounded corners=3pt, fill=priorpale!55, draw=newdark, very thick, text width=5.42cm, minimum height=1.22cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=4.5pt] (za) at (7.05, 8.03) {
+    \textbf{Semi-algorithm A (halts iff $f_\tau \not\equiv 0$):}\\[2pt]
+    Compute $P_k(\xi) = [t^k] f_\tau(\xi, t) \in \mathbb{Q}[\xi]$ for $k = 0, 1, 2, \dots$; halt if $P_k \neq 0$
+  };
+
+  \node[rounded corners=3pt, fill=white, draw=newdark, very thick, text width=5.42cm, minimum height=1.42cm, align=center, font=\fontsize{5.3}{6.4}\selectfont, inner sep=4.5pt] (zb) at (7.05, 6.43) {
+    \textbf{Semi-algorithm B (halts iff $f_\tau \equiv 0$, Puiseux $L$):}\\[2pt]
+    Finite-witness jet graph (Claim~7.3.1) $\to$ Ax differential Schanuel~\cite{Ax71}\\
+    + Nakayama certificate (Lemma~\ref{lem:2-4}) $\to$ $s$-adic Hensel mod $s^M$
+  };
+
+  \node[rounded corners=3pt, fill=newdark, text=white, text width=4.05cm, minimum height=2.92cm, align=center, font=\fontsize{5.4}{6.4}\selectfont, inner sep=4.5pt] (zout) at (12.96, 7.18) {{\hypersetup{citecolor=white,linkcolor=white}%
+    \textbf{Decidable System (Thms~\ref{thm:7-3} \& \ref{thm:4})}\\[3pt]
+    All ring \& division identities\\
+    in $\mathcal{W}_{\exp}$ are decidable\\[2pt]
+    $\Rightarrow$ recursively enum.\ $\Sigma_{\exp\text{-}\mathrm{AKE}}$ with\\
+    computable $\varphi \mapsto (\Psi_k, \Pi_\varphi)$\\[2pt]
+    $\Rightarrow$ Decidable $k((t))_{\exp}$ (decidable $k$) \& $\mathrm{Th}_{\mathrm{asymp}}$%
+  }};
+
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] ($(z0.east)+(0, 0.72)$) -- (za.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] ($(z0.east)+(0, -0.72)$) -- (zb.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (za.east) -- ($(zout.west)+(0, 0.72)$);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (zb.east) -- ($(zout.west)+(0, -0.72)$);
+
+  \draw[gray!45, thin] (0.0, 5.26) -- (15.15, 5.26);
+
+  \node[anchor=west, font=\footnotesize\bfseries] at (0.0, 4.94) {(b) Uniform decision procedure across all primes $p$ with threshold $P(\varphi)$ (Theorem~\ref{thm:5})};
+
+  \node[rounded corners=3pt, fill=white, draw=openborder, very thick, text width=2.92cm, minimum height=2.96cm, align=center, font=\fontsize{5.5}{6.5}\selectfont, inner sep=4.5pt] (u0) at (1.62, 3.16) {
+    \textbf{Input $(p, \varphi)$}\\[3pt]
+    Run Thm~\ref{thm:4}(1) on $\tilde{\varphi}$:\\[2pt]
+    Extract pure ring $\Psi_k$\\
+    \& derivation $\Pi_\varphi$\\[2pt]
+    Compute explicit\\
+    $P(\varphi) = \max(2, M, P(\tau_j))$
+  };
+
+  \node[rounded corners=3pt, fill=newdark, text=white, text width=5.42cm, minimum height=1.36cm, align=center, font=\fontsize{5.2}{6.3}\selectfont, inner sep=5pt] (u1) at (7.05, 3.96) {{\hypersetup{citecolor=white,linkcolor=white}%
+    \textbf{Large Primes $p > P(\varphi)$:}\\[2.5pt]
+    $(\mathbb{Q}_p, \exp_p|_{\mathfrak{m}}) \models \varphi \iff \mathbb{F}_p \models \Psi_k$~\eqref{eq:8-1}; decide in $\mathbb{F}_p$;\\[1.5pt]
+    Ax~\cite{Ax68} settles cofinite and infinitely many $p$%
+  }};
+
+  \node[rounded corners=3pt, fill=priorpale!55, draw=newdark, very thick, text width=5.42cm, minimum height=1.36cm, align=center, font=\fontsize{5.3}{6.3}\selectfont, inner sep=5pt] (u2) at (7.05, 2.36) {
+    \textbf{Finitely Many Small Primes $2 \le p \le P(\varphi)$:}\\[2.5pt]
+    Uniform fixed-prime algorithm (Theorem~\ref{thm:1}):\\[1.5pt]
+    Galois lattice $\mathcal{O}_{F_N}$ + adjugate Hensel +~\cite[Theorem~A]{OAI382}
+  };
+
+  \node[rounded corners=3pt, fill=newdark, text=white, text width=4.05cm, minimum height=2.96cm, align=center, font=\fontsize{5.5}{6.5}\selectfont, inner sep=4.5pt] (uout) at (12.96, 3.16) {
+    \textbf{Single Uniform Verdict}\\[4pt]
+    Decides $(p, \varphi)$ for every $p \ge 2$\\[3pt]
+    Decides \textbf{all} $p$, \textbf{all $p > P_0(\varphi)$}\\
+    (with explicit $P_0(\varphi)$), and\\
+    \textbf{infinitely many} $p$\\[2pt]
+    (also $(\mathbb{Z}_p, +, \cdot, E_p)$)
+  };
+
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] ($(u0.east)+(0, 0.72)$) -- (u1.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] ($(u0.east)+(0, -0.72)$) -- (u2.west);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (u1.east) -- ($(uout.west)+(0, 0.72)$);
+  \draw[->, newdark, very thick, shorten <=3.5pt, shorten >=3.5pt] (u2.east) -- ($(uout.west)+(0, -0.72)$);
+\end{tikzpicture}
+\caption{Structure of the decision procedures in Theorems~\ref{thm:7-3}, \ref{thm:4}, and~\ref{thm:5}. \textbf{(a)}~Parallel zero-testing in $\mathcal{W}_{\exp}$ (Theorem~\ref{thm:7-3}): $t$-adic coefficient search halts on nonzero series, while finite-witness jet graphs, Ax's differential Schanuel theorem~\cite{Ax71}, Nakayama certificates, and $s$-adic Hensel lifting halt on zero series, giving a recursively enumerable theory $\Sigma_{\exp\text{-}\mathrm{AKE}}$. \textbf{(b)}~Uniform decision across all primes $p$ (Theorem~\ref{thm:5}): a finite derivation $\Pi_\varphi$ supplies an explicit threshold $P(\varphi)$ separating primes $p > P(\varphi)$ (reduced to $\mathbb{F}_p$ and Ax's theorem~\cite{Ax68}) from the primes $2 \le p \le P(\varphi)$ (decided uniformly by Theorem~\ref{thm:1}).}\label{fig:pipeline}
+\end{figure}
+
+
+\begin{theorem}[Computable presentation and decidable zero-testing of $\mathcal{W}_{\exp}$ via Ax's differential Schanuel theorem]\label{thm:7-3}
+Write $\mathsf{Syn}_m$ for the recursive set of formal construction trees generated from $t, \xi_1, \dots, \xi_m, E(\xi_i)$, and $\mathbb{Q}$ under operations (1)--(6) of Definition 7.1, with each $t$-division, unit inverse, and $\xi_m$-Weierstrass division node carrying its precondition check.
+\begin{enumerate}
+\item Given any valid tree $\tau \in \mathsf{Syn}_m$ representing $f_\tau \in W_m$ and any integer $N \ge 0$, the truncation $f_\tau(\xi, t) \bmod t^{N+1} \in \mathbb{Q}[\xi][t]/(t^{N+1})$ is explicitly computable.
+\item Whether a given $\tau \in \mathsf{Syn}_m$ satisfies $f_\tau(\xi, t) \equiv 0$ in $\mathbb{Q}[\xi][[t]]$ is \textbf{decidable}.
+\item As a result, membership in the set of valid trees in $\mathsf{Syn}_m$, all true ring identities $f_{\tau_1} + f_{\tau_2} = f_{\tau_3}$ and $f_{\tau_1} f_{\tau_2} = f_{\tau_3}$, and all valid $\xi_m$-Weierstrass division identities in $\mathcal{W}_{\exp}$ are \textbf{decidable} (and in particular recursively enumerable).
+
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Proceed by induction on the tree $\tau$. Every operation (1)--(6) modulo $t^{N+1}$ depends only on finite-order truncations of its inputs. Exact $t$-division needs the input modulo $t^{N+2}$. For $\xi_m$-Weierstrass division, Hensel preparation of $g \bmod t^{N+1}$ factors $g$ into a monic polynomial times a unit, reducing the task to Euclidean polynomial division over the ring $\mathbb{Q}[\xi'][t]/(t^{N+1})$.
+
+(2) Let $\tau \in \mathsf{Syn}_m$ represent $f_\tau(\xi, t) \in W_m \subset \mathbb{Q}[\xi][[t]]$. We run two non-circular semi-algorithms in parallel, without invoking any lower-depth zero-testing oracle.
+
+\emph{Semi-algorithm A (for $f_\tau \not\equiv 0$).} For $k = 0, 1, 2, \dots$, compute the coefficient $P_k(\xi) = [t^k] f_\tau(\xi, t) \in \mathbb{Q}[\xi]$ via part (1). Halt and output NONZERO as soon as $P_k(\xi) \neq 0$. Clearly A halts if and only if $f_\tau \not\equiv 0$.
+
+\emph{Semi-algorithm B (for $f_\tau \equiv 0$, via finite-witness graphs and Ax's differential Schanuel theorem \cite[Theorem 3]{Ax71}).} Let $C := \overline{\mathbb{Q}(\xi_1, \dots, \xi_m)}$ be an explicit computable algebraic closure of $\mathbb{Q}(\xi_1, \dots, \xi_m)$. Work in the algebraically closed Puiseux field $L := \bigcup_{e \ge 1} C((t^{1/e}))$, where $t$ is transcendental over $C$ and $d/dt$ has constant field $C$. Evaluating $\tau$ at the generic point $\xi = (\xi_1, \dots, \xi_m) \in C^m$ tests $f_\tau(\xi, t) \equiv 0$ in $\mathbb{Q}[\xi][[t]]$ faithfully because every coefficient $P_k(\xi)$ lies in $\mathbb{Q}[\xi] \subset C$.
+
+We first construct a finite-witness exponential-polynomial graph for $\tau$. By structural induction on $\tau$, at any fixed integral inputs in $\mathcal{O}_L$, the output of $\tau$ (together with any finite jet of $\xi$- and $t$-partial derivatives required by ancestor nodes) is defined by a finite disjunction of witness systems $\mathcal{S}$ over $C[t]$ of the form
+\[
+  \bigwedge_{\ell=1}^{q} P_\ell(X, \exp(t X)) = 0 \;\land\; \bigwedge_{j=1}^{s} R_j(X, \exp(t X)) \neq 0 \;\land\; \bigwedge_{a=1}^{u} v_t(U_a(X)) > 0,
+\]
+with unknowns $X = (X_1, \dots, X_N) \in \mathcal{O}_L^N$. Here we introduce fresh variables for all exponential arguments, including $\xi_1, \dots, \xi_m$, and each disjunct $\mathcal{S}$ admits only finitely many solutions in $\mathcal{O}_L^N$ (auxiliary variables included). Leaves ($t, \xi_i, \mathbb{Q}, E(\xi_i)$), ring operations, substitutions, exact $t$-division ($t \cdot y = x$), and unit inverses ($u \cdot y = 1$) each determine a unique witness.
+
+Now consider a $\zeta_r$-Weierstrass division node
+\[
+  f(\zeta', T, t) = q(\zeta', T, t) g(\zeta', T, t) + \sum_{j=0}^{d-1} r_j(\zeta', t) T^j,
+\]
+where $g(\zeta', T, 0)$ is monic of degree $d$ in $T$. We verify \emph{Claim 7.3.1}: fix $(h', h_r) \in \mathcal{O}_L^r$ and integers $A, J \ge 0$. Suppose every finite $(\zeta', T, t)$-jet of $f$ and $g$ at any finite list of points in $\mathcal{O}_L$ admits a finite-witness exponential-polynomial system. Then the same holds for the jet
+\[
+  \big\{\partial_{\zeta'}^\alpha \partial_t^\beta \partial_T^m q(h', h_r, t),\; \partial_{\zeta'}^\alpha \partial_t^\beta r_j(h', t) : |\alpha| + \beta \le A,\; 0 \le m \le J,\; 0 \le j < d\big\}.
+\]
+
+To prove Claim 7.3.1, fix $\zeta' = h' \in \mathcal{O}_L^{r-1}$. In a common power series ring $C[[t^{1/e}]]$, Weierstrass preparation factors $g(h', T, t) = u(T, t) \prod_{i=1}^{\ell} (T - \alpha_i)^{\mu_i}$, where $u$ is a unit on $\mathcal{O}_L$ and $\alpha_1, \dots, \alpha_\ell \in \mathcal{O}_L$ are the distinct integral roots with multiplicities $\mu_1, \dots, \mu_\ell$ satisfying $\sum \mu_i = d$. Take the finite disjunction over all partitions $(\mu_1, \dots, \mu_\ell)$ of $d$, and impose $\alpha_i \neq \alpha_{i'}$ ($i \neq i'$), $\partial_T^a g(h', \alpha_i, t) = 0$ ($0 \le a < \mu_i$), and $\partial_T^{\mu_i} g(h', \alpha_i, t) \neq 0$. Because $\sum \mu_i = d$, only finitely many tuples $(\alpha_1, \dots, \alpha_\ell) \in \mathcal{O}_L^\ell$ can satisfy each disjunct.
+
+We induct on $A = |\alpha| + \beta \ge 0$ to show that for every $A, J \ge 0$ and every $T_* \in \{\alpha_1, \dots, \alpha_\ell, h_r\}$, the jet
+\[
+  \big\{\partial_{\zeta'}^\alpha \partial_t^\beta \partial_T^m q(h', T_*, t),\; \partial_{\zeta'}^\alpha \partial_t^\beta r_j(h', t) : |\alpha| + \beta \le A,\; 0 \le m \le J\big\}
+\]
+is finite-witness. Apply $\partial_{\zeta'}^\alpha \partial_t^\beta$ to $f = qg + \sum_{j=0}^{d-1} r_j T^j$, treating $(\zeta', T, t)$ as independent variables prior to setting $\zeta' = h'$. Moving lower-order Leibniz terms to the left yields
+\[\begin{aligned}
+  F_{\alpha,\beta}(\zeta', T, t) &:= \partial_{\zeta'}^\alpha \partial_t^\beta f - \sum_{\substack{(\alpha',\beta') \le (\alpha,\beta) \\ (\alpha',\beta') \neq (\alpha,\beta)}} \binom{\alpha}{\alpha'}\binom{\beta}{\beta'} (\partial_{\zeta'}^{\alpha'}\partial_t^{\beta'} q)(\partial_{\zeta'}^{\alpha-\alpha'}\partial_t^{\beta-\beta'} g) \\
+  &= (\partial_{\zeta'}^\alpha \partial_t^\beta q)\, g + \sum_{j=0}^{d-1} (\partial_{\zeta'}^\alpha \partial_t^\beta r_j)\, T^j.
+\end{aligned}\]
+When $A = 0$, the subtracted sum is empty. Now set $\zeta' = h'$. The functions $(\partial_{\zeta'}^\alpha \partial_t^\beta q)(h', T, t)$ and $(\partial_{\zeta'}^\alpha \partial_t^\beta r_j)(h', t)$ appear as the Weierstrass quotient and remainder of $F_{\alpha,\beta}(h', T, t)$ divided by the exact same divisor $g(h', T, t)$. In this way, the roots $\alpha_i$ never need to be differentiated with respect to $(\zeta', t)$.
+
+Differentiate $a$ times in $T$ at $T = \alpha_i$ ($0 \le a < \mu_i$). The term $(\partial_{\zeta'}^\alpha \partial_t^\beta q)\, g$ vanishes, leaving an invertible $d \times d$ confluent Vandermonde (Hermite interpolation) linear system. This system uniquely determines $\{\partial_{\zeta'}^\alpha \partial_t^\beta r_j(h', t)\}_{0 \le j < d}$ from the data $\{\partial_T^a F_{\alpha,\beta}(h', \alpha_i, t) : 1 \le i \le \ell,\; 0 \le a < \mu_i\}$. Its right-hand side involves only lower-order parameter jets of $q$ (of $T$-order $\le d - 1$) at $\{\alpha_1, \dots, \alpha_\ell\}$, which are already finite-witness by the induction hypothesis.
+
+Write $R_{\alpha,\beta}(\zeta', T, t) := \sum_{j=0}^{d-1} (\partial_{\zeta'}^\alpha \partial_t^\beta r_j(\zeta', t)) T^j$, and take any $T_* \in \{\alpha_1, \dots, \alpha_\ell, h_r\}$ and $0 \le m \le J$. If $T_* \notin \{\alpha_1, \dots, \alpha_\ell\}$, then $g(h', T_*, t) \neq 0$, and differentiating $m$ times in $T$ gives
+\[\begin{aligned}
+  g(h', T_*, t)\,\partial_T^m(\partial_{\zeta'}^\alpha \partial_t^\beta q)(h', T_*, t) &= \partial_T^m(F_{\alpha,\beta} - R_{\alpha,\beta})(h', T_*, t) \\
+  &\quad - \sum_{s=1}^m \binom{m}{s}\partial_T^s g(h', T_*, t)\,\partial_T^{m-s}(\partial_{\zeta'}^\alpha \partial_t^\beta q)(h', T_*, t).
+\end{aligned}\]
+If instead $T_* = \alpha_i$ has multiplicity $b = \mu_i$, differentiate $b + m$ times in $T$ at $\alpha_i$ to get the lower-triangular recursion
+\[\begin{aligned}
+  \binom{b+m}{b}\partial_T^b g(h', \alpha_i, t)\,\partial_T^m(\partial_{\zeta'}^\alpha \partial_t^\beta q)(h', \alpha_i, t)
+  &= \partial_T^{b+m}(F_{\alpha,\beta} - R_{\alpha,\beta})(h', \alpha_i, t) \\
+  &\quad - \sum_{s=b+1}^{b+m}\binom{b+m}{s}\partial_T^s g(h', \alpha_i, t) \\
+  &\qquad\quad \cdot \partial_T^{b+m-s}(\partial_{\zeta'}^\alpha \partial_t^\beta q)(h', \alpha_i, t),
+\end{aligned}\]
+whose pivot $\binom{b+m}{b}\partial_T^b g(h', \alpha_i, t)$ is nonzero. In either case, the right-hand side calls only on lower-order parameter jets of $q$ at $T_*$ of $T$-order at most $b + J \le d + J$. Each recursive step strictly lowers $A$ while increasing $J$ by at most $d$, so the recursion ends in at most $A$ steps. Adjoining $y_{\mathrm{out}} = 0$ completes the witness system for $f_\tau \equiv 0$.
+
+Assume now that $f_\tau(\xi, t) \equiv 0$. Then some disjunct $\mathcal{S}$ admits a solution $a \in \mathcal{O}_L^N$, which lies in $C[[s]]^N$ for $s = t^{1/e}$ and some $e \ge 1$. Pick a maximal $\mathbb{Q}$-linearly independent subtuple $X_1, \dots, X_k$ among the exponential arguments of $a$. Express each dependent argument as a $\mathbb{Q}$-linear combination of $X_1, \dots, X_k$, and encode its exponential $Z \in 1 + \mathfrak{m}_L$ by an integer power identity
+\[
+  Z^{m_0} \prod_{c_i > 0} \exp(t X_i)^{c_i} = \prod_{c_i < 0} \exp(t X_i)^{-c_i}
+\]
+together with $v_t(Z - 1) > 0$. Since $1 + \mathfrak{m}_L$ is torsion-free in characteristic $0$, this pins down $Z$ uniquely. Clearing powers of $t$ into $C[t]$ yields an isolated (finite-witness) solution $a \in \mathcal{O}_{C((s))}^{N'}$ with $N'$ integral unknowns and $k$ $\mathbb{Q}$-linearly independent exponential inputs $X_1, \dots, X_k$, where $Y_i = \exp(t X_i)$.
+
+Work over $K := C((s))$ and $E := C(t)$. The $C(t)$-differential ring generated by $X_1, \dots, X_{N'}$ and $Y_1, \dots, Y_k$ is closed under $\partial / \partial X_j$, since $\partial Y_i / \partial X_i = t Y_i$. By Lemma 2.4(1), we obtain polynomials $Q_1, \dots, Q_{N'} \in C[t, X, Y]$ vanishing at $(a, \exp(t a))$ such that $\det(\partial F_{Q_i} / \partial X_j)(a) \neq 0$.
+
+Now apply Ax's differential Schanuel theorem \cite[Theorem 3]{Ax71} (cf.\ \cite[Theorem 3.12]{EV26}) to the differential field $(K, d/dt)$, whose constant field is $C$. When $k > 0$, the elements $t a_1, \dots, t a_k \in s C[[s]]$ have positive $s$-valuation and are $\mathbb{Q}$-linearly independent. Because $C \cap s C[[s]] = \{0\}$, they remain $\mathbb{Q}$-linearly independent modulo $C$. Since $\operatorname{rk}(d(t a_i)/dt) = 1$, \cite[Theorem 3]{Ax71} gives
+\[
+  \operatorname{trdeg}_C C\big(t a_1, \dots, t a_k, \exp(t a_1), \dots, \exp(t a_k)\big) \ge k + 1.
+\]
+Adjoining $t$ raises the transcendence degree over $C$ by at most $1$ (and the case $k = 0$ is immediate), so
+\[
+  \operatorname{trdeg}_{C(t)} C(t)\big(a_1, \dots, a_{N'}, \exp(t a_1), \dots, \exp(t a_k)\big) \ge k.
+\]
+Apply Lemma 2.4(2) over $E = C(t)$ and clear denominators into $C[t]$. We obtain $R \in C[t, X, Y]$ with $F_R(a) \neq 0$ and polynomials $A_{\ell, j} \in C[t, X, Y]$ such that
+\[
+  R \cdot P_\ell = \sum_{j=1}^{N'} A_{\ell, j} Q_j \qquad \text{in } C[t, X, Y] \quad (1 \le \ell \le q),
+\]
+including the output equation $y_{\mathrm{out}} = 0$.
+
+Semi-algorithm B dovetails over all disjuncts $\mathcal{S}$, all $\mathbb{Q}$-linear dependence branches (needing no prior test of $\mathbb{Q}$-linear independence), all tuples $(R, Q_1, \dots, Q_{N'}, A_{\ell,j})$ over $C[t, X, Y]$ satisfying $R P_\ell = \sum_j A_{\ell,j} Q_j$, all $e \ge 1$ (with $s = t^{1/e}$), all truncations $\tilde{a} \in C[s]^{N'}$, all $\delta \ge 1$, and all precision levels $M \ge 1$. Dovetailing over $M$ ensures that a zero determinant cannot stall the enumeration. Since $C[t] = C[s^e] \subset C[[s]]$ is $s$-integral and hence $1$-Lipschitz on $C[[s]]^{N'}$, B computes $F_Q(\tilde{a}), \det J_{F_Q}(\tilde{a}), F_R(\tilde{a}), F_{R_j}(\tilde{a})$, and $U_\nu(\tilde{a}) \bmod s^M$ (for all $1 \le \nu \le u$), and verifies two conditions:
+\begin{enumerate}
+\item $h := v_s(\det J_{F_Q}(\tilde{a})) < M$, $M > 2 h + \delta$, and $\min_j v_s(F_{Q_j}(\tilde{a})) > 2 h + \delta$. By multivariate Newton--Hensel in $C[[s]]$, this certifies a unique zero $a \in C[[s]]^{N'}$ of $F_Q = 0$ with $v_s(a - \tilde{a}) > h + \delta =: \rho$.
+\item $v_s(F_R(\tilde{a})) < \rho$ and $v_s(F_{R_j}(\tilde{a})) < \rho$ for all $j$, together with $v_s(U_\nu(\tilde{a})) \ge 1$ for all $1 \le \nu \le u$ and $\rho \ge 1$. By $1$-Lipschitzness, this forces $F_R(a) \neq 0$, $F_{R_j}(a) \neq 0$, and $v_s(U_\nu(a)) > 0$ (i.e.\ $v_t(U_\nu(a)) > 0$) for every $1 \le \nu \le u$ (covering every maximal-ideal condition such as $Z - 1 \in \mathfrak{m}_L$).
+\end{enumerate}
+
+Whenever both conditions hold, the identity $R P_\ell = \sum_j A_{\ell, j} Q_j$ forces $F_{P_\ell}(a) = 0$ for every $\ell$. Thus $a$ witnesses $f_\tau(\xi, t) \equiv 0$, and B halts with ZERO. Conversely, if $f_\tau \equiv 0$, sufficiently high-order truncations $\tilde{a} \in C[s]^{N'}$ of the witness $a$ satisfy both checks alongside $(R, Q, A)$, so B halts.
+
+Running A and B in parallel decides whether $f_\tau \equiv 0$. Part (3) follows directly by testing $f_{\tau_1} - f_{\tau_2} \equiv 0$.
+\end{proof}
+
+
+\begin{maintheorem}[Effective Decidability of $k((t))_{\exp}$ and $\mathrm{Th}_{\mathrm{asymp}}$]\label{thm:4}
+\leavevmode
+\begin{enumerate}
+\item Let $\Sigma_{\exp\text{-}\mathrm{AKE}}$ be the following first-order theory in the countable language $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}}$ (with designated uniformizer constant $t$):
+\begin{itemize}
+\item Equicharacteristic-$0$ Henselian valued field axioms (including both $m \cdot 1 \in \mathcal{O}^\times$ on $\mathrm{VF}$ and $m \cdot 1 \neq 0$ on $\mathrm{RF}$ for every integer $m \ge 1$);
+\item Angular component axioms for $\mathrm{ac} : \mathrm{VF} \to \mathrm{RF}$, together with $v(t) = 1$ (minimal positive element of $\mathrm{VG}$) and $\mathrm{ac}(t) = 1$;
+\item Presburger axioms asserting that $\mathrm{VG}$ is a $\mathbb{Z}$-group with minimal positive element $1$;
+\item Coordinate-injection-compatible strictly convergent analytic $\mathcal{W}_{\exp}$-structure axioms (\cite[Definition 3.1.3]{CL17} together with permutation covariance): for all valid trees $\tau, \tau_1, \tau_2, \tau_3 \in \mathsf{Syn}_m$, all true ring identities $f_{\tau_1} + f_{\tau_2} = f_{\tau_3}$ and $f_{\tau_1} f_{\tau_2} = f_{\tau_3}$ on $\mathcal{O}^m$, unitality ($f_{\tau_1}(\xi) = 1$ for the constant-$1$ tree $\tau_1$), identification of the constant-$t$ tree with $t$ ($f_{\tau_t}(\xi) = t$), boundedness ($v(f_\tau(\xi)) \ge 0$ for $\xi \in \mathcal{O}^m$), coordinate projections, last-variable extension compatibility, \textbf{permutation covariance}
+\[
+  \forall \xi \in \mathcal{O}^m\;\big(f_{\tau^\pi}(\xi_1, \dots, \xi_m) = f_\tau(\xi_{\pi(1)}, \dots, \xi_{\pi(m)})\big) \qquad (\pi \in S_m),
+\]
+where $\tau^\pi \in \mathsf{Syn}_m$ is the permuted tree from Definition 7.1(1) (equivalently, evaluation commutes with all coordinate injections $\{1,\dots,m'\} \hookrightarrow \{1,\dots,m\}$), and $f_\tau(\xi) = 0$ outside $\mathcal{O}^m$.
+\end{itemize}
+Then $\Sigma_{\exp\text{-}\mathrm{AKE}}$ is recursively enumerable (imposing no axioms on $\mathrm{RF}$ beyond $\operatorname{char}(\mathrm{RF}) = 0$), and for every $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}}$-sentence $\varphi$ there exists a pure $\mathrm{RF}$-sentence $\Psi_k$ such that
+\[
+  \Sigma_{\exp\text{-}\mathrm{AKE}} \vdash \varphi \leftrightarrow \Psi_k.
+\]
+Moreover, the map $\varphi \mapsto (\Psi_k, \Pi_\varphi)$ producing $\Psi_k$ together with a finite first-order derivation $\Pi_\varphi$ of $\varphi \leftrightarrow \Psi_k$ from $\Sigma_{\exp\text{-}\mathrm{AKE}}$ is \textbf{computable}.
+\item \textbf{(Decidability of $k((t))_{\exp}$):} For every characteristic-$0$ field $k$ with decidable ring theory $\operatorname{Th}(k)$ (including $k = \mathbb{C}, \mathbb{R}, \overline{\mathbb{Q}}$), the first-order theory $\operatorname{Th}(k((t)), +, \cdot, \exp|_{\mathfrak{m}})$ is \textbf{decidable}.
+\item \textbf{(Decidability of $\mathrm{Th}_{\mathrm{asymp}}$):} The asymptotic $p$-adic exponential theory
+\[
+  \mathrm{Th}_{\mathrm{asymp}}\!\big(\{(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})\}_{p \ge 3}\big) := \big\{\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp}) : \exists P_0\;\forall p > P_0,\; (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}}) \models \varphi\big\}
+\]
+coincides with the set of $\mathcal{L}_{\exp}$-sentences valid in all models of $\Sigma_{\exp\text{-}\mathrm{AKE}}$ whose residue field is a characteristic-$0$ pseudofinite field, and is \textbf{decidable}.
+
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+(1) By Definition 7.1(1) and Theorem 7.3(3), the theory $\Sigma_{\exp\text{-}\mathrm{AKE}}$ is recursively enumerable. Together with Weierstrass division, the listed strict axioms (ring identities, projections, last-variable extension, and permutation covariance $\tau \mapsto \tau^\pi$) imply closure under composition and differentiation (\cite[Remark 4.5.2 and Proposition 4.5.3]{CL11}; \cite[Remark 3.1.7(b)]{CL17}).
+
+Let $K_1, K_2 \models \Sigma_{\exp\text{-}\mathrm{AKE}}$ be two models with $k_{K_1} \equiv k_{K_2}$. By Proposition 7.2(3) (\cite[Proposition 3.3.7 and Lemma 3.3.6]{CL17}), both expand uniquely to models of $T_{\mathrm{Pas}, \mathcal{W}_{\exp}^H}$ over $\mathcal{W}_{\exp}^H$, retaining permutation covariance in both variable blocks. Indeed, permuting the inputs of a presenting Henselian system \cite[\S3.2--\S3.3, Lemma-Definition 3.2.8 and Definition 3.3.5]{CL17} yields the permuted output by strict compatibility and uniqueness of the Henselian root.
+
+Take any model $K \models \Sigma_{\exp\text{-}\mathrm{AKE}}$. The evaluation map $\sigma_0 : W_0 \to \mathcal{O}_K$ sends $t$ to $t^K$ (with $v(t^K) = 1 > 0$) and embeds $\mathbb{Q}^\times$ into $\mathcal{O}_K^\times$. Because $W_0$ is a discrete valuation ring with uniformizer $t$, the homomorphism $\sigma_0$ is injective. It embeds $\operatorname{Frac}(W_0)$ into $K$ as a common coordinate-injection-compatible $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}}$-substructure, closed under all $W_m$ by substitution on $W_0$-inputs, with residue field $\mathbb{Q}$, value group $\mathbb{Z} \cdot v(t)$, and $\mathrm{ac}$ equal to the leading $t$-coefficient.
+
+Let us verify that $\operatorname{Frac}(W_0)$ is Henselian. Let $P(\xi) \in W_0[\xi]$ be a monic polynomial with a simple residue root $c \in \mathbb{Q}$, and set $\widetilde{P}(\xi) := P(\xi + c) \in W_0[\xi]$. Then $\widetilde{P}(0) \equiv 0 \pmod t$, $\widetilde{P}'(0) \in W_0^\times$, and $\lambda := \widetilde{P}'(0) \bmod t \in \mathbb{Q}^\times$. By exact $t$-division, $t^{-1} \widetilde{P}(t\eta) \in W_1$ reduces modulo $t$ to $\lambda \eta + (t^{-1}\widetilde{P}(0) \bmod t)$. Multiplying by $\lambda^{-1}$ gives an $\eta$-regular series of degree $1$. Degree-$1$ Weierstrass preparation in $W_1$ then produces a root $\eta_0 \in W_0$, so $c + t\eta_0 \in W_0$ lifts $c$.
+
+By Proposition 7.2(3) and \cite[Lemma-Definition 3.2.8]{CL17}, $\operatorname{Frac}(W_0)$ expands uniquely to a common $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}^H}$-substructure of $K_1$ and $K_2$. Apply Theorem 6.1 over $\operatorname{Frac}(W_0)$ to get Denef--Pas relative quantifier elimination in $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}^H}$. We have $\Gamma_{K_1} \equiv \Gamma_{K_2} \equiv \mathbb{Z}$ by completeness of Presburger arithmetic, and $k_{K_1} \equiv k_{K_2}$ by hypothesis. Therefore $K_1 \equiv_{\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}^H}} K_2$, and restricting the language gives $K_1 \equiv_{\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}}} K_2$.
+
+Now let $\varphi \in \mathrm{Sent}(\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}})$. We have just shown that the truth of $\varphi$ across models of $\Sigma_{\exp\text{-}\mathrm{AKE}}$ depends solely on $\operatorname{Th}(\mathrm{RF})$. By compactness over $\Sigma_{\exp\text{-}\mathrm{AKE}}$, there is a pure $\mathrm{RF}$-sentence $\Psi_k$ equivalent to $\varphi$ modulo $\Sigma_{\exp\text{-}\mathrm{AKE}}$. By G\"odel's completeness theorem, some finite derivation $\Pi_\varphi$ proves $\varphi \leftrightarrow \Psi_k$ from $\Sigma_{\exp\text{-}\mathrm{AKE}}$. Enumerating derivations from the recursively enumerable theory $\Sigma_{\exp\text{-}\mathrm{AKE}}$ computes $(\Psi_k, \Pi_\varphi)$. Note that $\mathcal{W}_{\exp}^H$ and faithful flatness enter only in the semantic proof of completeness and never appear inside $\Pi_\varphi$.
+
+(2) Given $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$, translate it into $\widetilde{\varphi} \in \mathrm{Sent}(\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}})$ via
+\begin{equation}\label{eq:7-4}
+  w = \exp(y) \iff \big(v(y) \ge 1 \wedge w = E(y/t)\big) \;\vee\; \big(v(y) < 1 \wedge w = 0\big).
+\end{equation}
+Equipped with the uniformizer $t$, the standard map $\mathrm{ac}$, and its canonical $\mathcal{W}_{\exp}$-structure, $k((t))$ is a model of $\Sigma_{\exp\text{-}\mathrm{AKE}}$. Hence
+\[
+  (k((t)), \exp|_{\mathfrak{m}}) \models \varphi \iff k((t)) \models \widetilde{\varphi} \iff k \models \Psi_k.
+\]
+Computing $\Psi_k$ via part (1) and checking $k \models \Psi_k$ therefore decides $\operatorname{Th}(k((t)), +, \cdot, \exp|_{\mathfrak{m}})$.
+
+(3) By \L{}o\'s's theorem and Theorem 3(2), a sentence $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$ holds in $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})$ for all sufficiently large $p$ if and only if $(\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}}) \models \varphi$ for every nonprincipal ultrafilter $\mathcal{U}$ on the primes. By part (1), this occurs if and only if $\mathbb{F}_{\mathcal{U}} \models \Psi_k$ for every such $\mathcal{U}$, meaning that $\Psi_k$ holds in all but finitely many prime fields $\mathbb{F}_p$. By \cite[Theorem~$8''$, p. 262]{Ax68}, this is equivalent to $\Psi_k$ holding in all characteristic-$0$ pseudofinite fields, and hence (by part (1) again) to $\varphi$ holding in every model of $\Sigma_{\exp\text{-}\mathrm{AKE}}$ whose residue field is characteristic-$0$ pseudofinite. Applying Ax's decision procedure for the cofinite theory of $\{\mathbb{F}_p\}$ \cite[Theorem~$13''$, p. 265]{Ax68} to $\Psi_k$ decides $\mathrm{Th}_{\mathrm{asymp}}$.
+\end{proof}
+
+
+
+\section{Proof of Theorem 5: Explicit Computable Prime Threshold and Full Uniform Decidability Across All Primes}\label{sec:thm5}
+
+
+\begin{maintheorem}[Explicit computable prime threshold and full uniform decidability]\label{thm:5}
+\leavevmode
+\begin{enumerate}
+\item (Effective asymptotic transfer with explicit threshold.) There is an algorithm that, on input $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$, outputs a pure ring sentence $\Psi_k$ and an integer $P(\varphi) \ge 2$ such that for every prime $p > P(\varphi)$,
+\begin{equation}\label{eq:8-1}
+  (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}}) \models \varphi \iff \mathbb{F}_p \models \Psi_k.
+\end{equation}
+\item (Uniform decision procedures across all primes.) Combining (1) with the uniform-in-$p$ algorithm of Theorem 1 for $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}})$ and Ax's decision theorem for prime finite fields \cite[Theorem~$13''$]{Ax68} gives the following:
+\begin{itemize}
+\item A single algorithm takes a prime $p \ge 2$ and a sentence $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$, and decides whether $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}}) \models \varphi$.
+\item Single algorithms take $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$ and decide whether $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}}) \models \varphi$ holds:
+(i) for all primes $p$,
+(ii) for all sufficiently large primes $p$ (and when it does, output an explicit bound $P_0(\varphi)$ beyond which it holds), and
+(iii) for infinitely many primes $p$.
+\end{itemize}
+The same uniform decidability statements hold for the uniformizer-scaled rings $(\mathbb{Z}_p, +, \cdot, E_p)$, where $E_p(x) = \exp_p(px)$ for $p \ge 3$ and $E_2(x) = \exp_2(4x)$.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{proof}
+(1) Translate $\varphi \in \mathrm{Sent}(\mathcal{L}_{\exp})$ into $\widetilde{\varphi} \in \mathrm{Sent}(\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}})$ using~\eqref{eq:7-4}. For every odd prime $p \ge 3$, we have $\mathfrak{m}_{\mathbb{Q}_p} = p\mathbb{Z}_p = \mathcal{D}_{\mathbb{Q}_p}$ and $v_p(y) \ge 1 \iff y \in p\mathbb{Z}_p$, so $E(y/p) = \exp_p(y) = \exp_p|_{\mathfrak{m}_{\mathbb{Q}_p}}(y)$.
+
+Run the algorithm of Theorem 4(1) on $\widetilde{\varphi}$. It outputs a pure ring sentence $\Psi_k$ together with a finite derivation $\Pi_\varphi$ of $\widetilde{\varphi} \leftrightarrow \Psi_k$ from $\Sigma_{\exp\text{-}\mathrm{AKE}}$. Read off from $\Pi_\varphi$:
+\begin{itemize}
+\item the finite list of trees $\tau_1, \dots, \tau_s \in \bigcup_m \mathsf{Syn}_m$ whose function symbols appear in $\Pi_\varphi$;
+\item the largest characteristic bound $M(\Pi_\varphi) := \max(\{1\} \cup \{m \ge 1 : m \cdot 1 \in \mathcal{O}^\times \text{ or } (m \cdot 1 \neq 0)_{\mathrm{RF}} \text{ occurs in } \Pi_\varphi\})$.
+\end{itemize}
+Compute $P(\tau_j)$ for each $1 \le j \le s$ via Proposition 7.2(1), and define
+\[
+  P(\varphi) := \max\!\big(\{2,\, M(\Pi_\varphi),\, P(\tau_1),\, \dots,\, P(\tau_s)\}\big).
+\]
+
+Now fix any prime $p > P(\varphi)$. Expand $(\mathbb{Q}_p, +, \cdot)$ to an $\mathcal{L}_{\mathrm{Pas}, \{\tau_1, \dots, \tau_s\}}$-structure $\mathcal{M}_p$ by setting $v = v_p$, $t^{\mathcal{M}_p} = p$, $\mathrm{ac}_p(0) = 0$, and $\mathrm{ac}_p(p^r u) = \bar{u} \in \mathbb{F}_p^\times$ for $u \in \mathbb{Z}_p^\times$. For each $j = 1, \dots, s$, define $f_{\tau_j}^{\mathcal{M}_p}(\xi) := f_{\tau_j}(\xi, p) \in \mathbb{Z}_p$ on $\mathbb{Z}_p^{m_j}$, which converges strictly by Proposition 7.2(1) because $p > P(\tau_j)$, and set $f_{\tau_j}^{\mathcal{M}_p}(\xi) := 0$ outside $\mathbb{Z}_p^{m_j}$.
+
+We verify that $\mathcal{M}_p$ satisfies every axiom of $\Sigma_{\exp\text{-}\mathrm{AKE}}$ invoked in $\Pi_\varphi$. The field $\mathbb{Q}_p$ is Henselian, and $p > M(\Pi_\varphi)$ ensures $m \cdot 1 \in \mathbb{Z}_p^\times$ on $\mathrm{VF}$ as well as $m \cdot 1 \neq 0$ in $\mathbb{F}_p$ for all $1 \le m \le M(\Pi_\varphi)$. The map $\mathrm{ac}_p$ satisfies the angular component axioms, with $v_p(p) = 1$, $\mathrm{ac}_p(p) = \bar{1} = 1$, and $\Gamma_{\mathbb{Q}_p} = \mathbb{Z}$.
+
+For every ring identity $f_{\tau_a} + f_{\tau_b} = f_{\tau_c}$ or $f_{\tau_a} f_{\tau_b} = f_{\tau_c}$ used in $\Pi_\varphi$, the identity holds formally in $\mathbb{Q}[\xi][[t]]$. Since $p > \max(P(\tau_a), P(\tau_b), P(\tau_c))$, all three power series converge strictly on $\mathbb{Z}_p^m$ at $t = p$, which forces equality of the resulting $\mathbb{Z}_p$-valued functions. The same reasoning validates every permutation-covariance axiom $f_{\tau^\pi}(\xi) = f_\tau(\xi_\pi)$ in $\Pi_\varphi$, because $p > \max(P(\tau), P(\tau^\pi))$. Unitality, $t^{\mathcal{M}_p} = p$, boundedness, projections, last-variable extensions, and zero-extension off $\mathbb{Z}_p^m$ are immediate. First-order soundness applied to $\Pi_\varphi$ therefore gives $\mathcal{M}_p \models \widetilde{\varphi} \leftrightarrow \Psi_k$, which is~\eqref{eq:8-1}.
+
+(2) Given a prime $p \ge 2$ and a sentence $\varphi$, compute $(\Psi_k, P(\varphi))$ via part (1). If $p > P(\varphi)$, evaluate $\Psi_k$ in $\mathbb{F}_p$. If $p \le P(\varphi)$ (including $p = 2$), run the uniform algorithm of Theorem 1 on $(p, \varphi)$ for $(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}})$.
+
+By~\eqref{eq:8-1}, $\varphi$ holds for all sufficiently large primes $p$ if and only if $\Psi_k$ holds in all but finitely many prime fields $\mathbb{F}_p$. Likewise, $\varphi$ holds for infinitely many $p$ if and only if $\neg \Psi_k$ fails to hold in all but finitely many $\mathbb{F}_p$. Both questions are decided by \cite[Theorem~$13''$, p. 265]{Ax68}. Whenever $\Psi_k$ holds in all but finitely many $\mathbb{F}_p$, search integers $N = P(\varphi), P(\varphi)+1, \dots$ and test, using Ax's all-prime-finite-fields procedure \cite[Theorem~$13''$]{Ax68}, whether the sentence
+\[
+  \Psi_k \;\lor\; \bigvee_{\substack{q \le N \\ q \text{ prime}}} (q \cdot 1 = 0)
+\]
+holds in every prime field $\mathbb{F}_p$. This search terminates at an explicit threshold $P_0(\varphi) \ge P(\varphi)$ beyond which $\mathbb{F}_p \models \Psi_k$.
+
+To decide whether $\varphi$ holds for all primes $p$, first check via \cite[Theorem~$13''$]{Ax68} whether $\Psi_k$ holds in all but finitely many $\mathbb{F}_p$. If not, output NO. Otherwise compute $P_0(\varphi) \ge P(\varphi)$ as above and test every prime $p \le P_0(\varphi)$ individually: use Theorem 1 for $p \le P(\varphi)$ and direct evaluation of $\mathbb{F}_p \models \Psi_k$ for $P(\varphi) < p \le P_0(\varphi)$. Output YES if and only if every prime passes.
+
+Finally, for the uniformizer-scaled rings $(\mathbb{Z}_p, +, \cdot, E_p)$, restrict all quantifiers to $v(x) \ge 0$ (i.e.\ $x \in \mathcal{O}$) and interpret $E_p$ by $E \in W_1$ in $\mathcal{L}_{\mathrm{Pas}, \mathcal{W}_{\exp}}$. Every prime $p > P(\varphi) \ge 2$ is odd and satisfies $E(\xi, p) = \exp_p(p\xi) = E_p(\xi)$ on $\mathbb{Z}_p$. Every smaller prime $p \le P(\varphi)$, including $p = 2$ with $E_2(x) = \exp_2(4x)$, is handled uniformly by Theorem 1.
+\end{proof}
+
+
+\section{Discussion}\label{sec:discussion}
+
+Theorems~\ref{thm:1}--\ref{thm:5} establish a non-Archimedean counterpart to classical Ax--Kochen--Ershov theory in the presence of exponentiation. Whereas $(\mathbb{C}, +, \cdot, \exp)$ is undecidable because of its periodic kernel $2\pi i\mathbb{Z}$ and the decidability of $(\mathbb{R}, +, \cdot, \exp)$ remains open, every non-Archimedean exponential field in the hierarchy is effectively decidable: every finite extension $K/\mathbb{Q}_p$ on its full maximal disk $\mathcal{D}_K$ (with $\log_p|_{1+\mathfrak{m}_K}$), the algebraically closed completion $\mathbb{C}_p$ on its full maximal open disk $\mathcal{D}_p$, every formal Laurent exponential field $k((t))_{\exp}$ over a decidable characteristic-$0$ base $k$, and the family $\{(\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathcal{D}_{\mathbb{Q}_p}})\}_{p \ge 2}$ uniformly across all primes.
+
+The proofs draw on two complementary sets of transcendence and model-theoretic inputs: Theorems~\ref{thm:3}, \ref{thm:4}, and the large-prime transfer threshold $P(\varphi)$ of Theorem~\ref{thm:5}(1) combine uniform Gevrey Weierstrass systems~\cite{CL11,CL17}, Denef--Pas quantifier elimination~\cite{Pas89}, Ax's differential Schanuel theorem~\cite{Ax71}, and Ax's decision procedure for finite fields~\cite{Ax68}, while Theorems~\ref{thm:1} and~\ref{thm:2} and the finite range $p \le P(\varphi)$ of Theorem~\ref{thm:5}(2) combine Mariaule's model-completeness theorems~\cite{Mar13,Mar17} with the $p$-adic Schanuel theorem~\cite[Theorem~A]{OAI382}. We end with three open questions.
+
+\begin{openquestion}[Unrestricted $p$-adic logarithm on $\mathbb{C}_p$]\label{oq:log-cp}
+By Remark~\ref{rem:4-1}, the unrestricted logarithm $\log_p|_{1+\mathfrak{m}_{\mathbb{C}_p}}$ has the infinite $p$-Pr\"ufer torsion kernel $\mu_{p^\infty} \subset 1 + \mathfrak{m}_{\mathbb{C}_p}$, which prevents quantifier-free full-disk reduction to $\exp_p|_{\mathcal{D}_p}$. Is the first-order theory $\operatorname{Th}(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p}, \log_p|_{1+\mathfrak{m}_{\mathbb{C}_p}})$ decidable, or does the torsion kernel $\mu_{p^\infty}$ interpret undecidable arithmetic?
+\end{openquestion}
+
+\begin{openquestion}[Primitive-recursive bounds for the transfer threshold $P(\varphi)$]\label{oq:bounds}
+Theorem~\ref{thm:5}(1) computes the explicit threshold $P(\varphi)$ by searching first-order derivations $\Pi_\varphi$ from the recursively enumerable theory $\Sigma_{\exp\text{-}\mathrm{AKE}}$ and evaluating the Gevrey bounds of Proposition~\ref{pro:7-2}(1) on the trees occurring in $\Pi_\varphi$. Can one obtain an explicit primitive-recursive (or elementary) upper bound on $P(\varphi)$ directly from the quantifier rank and syntactic length of $\varphi$ via an effective cell-decomposition proof of Theorem~\ref{thm:6-1}?
+\end{openquestion}
+
+\begin{openquestion}[Uniform decidability across bounded-degree extensions $K/\mathbb{Q}_p$]\label{oq:bounded-ext}
+Theorem~\ref{thm:1} decides $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ for every prime $p$ and every finite extension $K/\mathbb{Q}_p$, and Theorem~\ref{thm:5} gives full uniform decidability across all primes for $\mathbb{Q}_p$. Does an analogous ramified Gevrey Weierstrass system yield a single uniform decision procedure across all primes $p$ and all extensions $K/\mathbb{Q}_p$ of bounded ramification index $e$ and residue degree $f$?
+\end{openquestion}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+
+\begingroup\raggedright
+\begin{thebibliography}{OAI382}
+
+\bibitem[Ax68]{Ax68}
+J.~Ax,
+\emph{The elementary theory of finite fields},
+Ann.\ of Math.\ (2) \textbf{88} (1968), no.~2, 239--271.
+
+\bibitem[Ax71]{Ax71}
+J.~Ax,
+\emph{On Schanuel's conjectures},
+Ann.\ of Math.\ (2) \textbf{93} (1971), no.~2, 252--268.
+
+\bibitem[AK65a]{AK65a}
+J.~Ax and S.~Kochen,
+\emph{Diophantine problems over local fields I},
+Amer.\ J.\ Math.\ \textbf{87} (1965), no.~3, 605--630.
+
+\bibitem[AK65b]{AK65b}
+J.~Ax and S.~Kochen,
+\emph{Diophantine problems over local fields. II. A complete set of axioms for $p$-adic number theory},
+Amer.\ J.\ Math.\ \textbf{87} (1965), no.~3, 631--648.
+
+\bibitem[AK66]{AK66}
+J.~Ax and S.~Kochen,
+\emph{Diophantine problems over local fields. III. Decidable fields},
+Ann.\ of Math.\ (2) \textbf{83} (1966), no.~3, 437--456.
+
+\bibitem[CL11]{CL11}
+R.~Cluckers and L.~Lipshitz,
+\emph{Fields with analytic structure},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{13} (2011), no.~4, 1147--1223.
+\url{https://arxiv.org/abs/0908.2376}
+
+\bibitem[CL17]{CL17}
+R.~Cluckers and L.~Lipshitz,
+\emph{Strictly convergent analytic structures},
+J.\ Eur.\ Math.\ Soc.\ (JEMS) \textbf{19} (2017), no.~1, 107--149.
+\url{https://arxiv.org/abs/1312.5932v2}
+
+\bibitem[Ers65]{Ers65}
+Yu.~L.~Ershov,
+\emph{On elementary theories of local fields},
+Algebra i Logika Sem.\ \textbf{4} (1965), no.~2, 5--30.
+
+\bibitem[EV26]{EV26}
+S.~Eterovi\'c and F.~Vermeulen,
+\emph{Hensel minimality, $p$-adic exponentiation and Tate uniformization},
+preprint, February 2026.
+\url{https://arxiv.org/abs/2602.16433v1}
+
+\bibitem[Lip93]{Lip93}
+L.~Lipshitz,
+\emph{Rigid subanalytic sets},
+Amer.\ J.\ Math.\ \textbf{115} (1993), no.~1, 77--108.
+
+\bibitem[LR00]{LR00}
+L.~Lipshitz and Z.~Robinson,
+\emph{Model completeness and subanalytic sets},
+Ast\'erisque \textbf{264} (2000), 109--126.
+
+\bibitem[MW96]{MW96}
+A.~Macintyre and A.~J.~Wilkie,
+\emph{On the decidability of the real exponential field},
+in \emph{Kreiseliana: About and Around Georg Kreisel} (P.~Odifreddi, ed.),
+A K Peters, Wellesley, MA, 1996, pp.~441--467.
+
+\bibitem[Mar13]{Mar13}
+N.~Mariaule,
+\emph{On the decidability of the $p$-adic exponential ring},
+PhD Thesis, University of Manchester, 2013.
+
+\bibitem[Mar14]{Mar14}
+N.~Mariaule,
+\emph{$p$-adic exponential ring, $p$-adic Schanuel's conjecture and decidability},
+preprint, August 2014.
+\url{https://arxiv.org/abs/1408.0900v1}
+
+\bibitem[Mar17]{Mar17}
+N.~Mariaule,
+\emph{Effective model-completeness for $p$-adic analytic structures},
+preprint, February 2017.
+\url{https://arxiv.org/abs/1408.0610v2}
+
+\bibitem[OAI382]{OAI382}
+OpenAI,
+\emph{The $p$-adic Schanuel conjecture},
+preprint, December 9, 2026.
+\url{https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-p-adic-Schanuel-conjecture-December-11-2026/paper.pdf}
+
+\bibitem[Pas89]{Pas89}
+J.~Pas,
+\emph{Uniform $p$-adic cell decomposition and local zeta functions},
+J.\ Reine Angew.\ Math.\ \textbf{399} (1989), 137--172.
+
+\bibitem[Rab12]{Rab12}
+J.~Rabinoff,
+\emph{Tropical analytic geometry, Newton polygons, and tropical intersections},
+Adv.\ Math.\ \textbf{229} (2012), no.~6, 3192--3255.
+\url{https://arxiv.org/abs/1007.2665}
+
+\bibitem[Rob00]{Rob00}
+A.~M.~Robert,
+\emph{A Course in $p$-Adic Analysis},
+Graduate Texts in Mathematics, vol.~198, Springer, New York, 2000.
+
+\bibitem[vdD92]{vdD92}
+L.~van den Dries,
+\emph{Analytic Ax--Kochen--Ershov theorems},
+Contemp.\ Math.\ \textbf{131}, Part~3 (1992), 379--398.
+
+\end{thebibliography}
+\endgroup
+
+\end{document}

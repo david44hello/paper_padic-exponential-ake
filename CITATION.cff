@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you cite this preprint, please use the metadata below."
+type: article
+title: "One Algorithm Decides p-Adic Exponential Fields Across All Primes"
+authors:
+  - family-names: "Goel"
+    given-names: "Dave"
+    orcid: "https://orcid.org/0009-0008-7568-1943"
+date-released: "2026-12-15"
+version: "1.12"
+url: "https://github.com/david44hello/paper_padic-exponential-ake"
+keywords:
+  - "p-adic exponential fields"
+  - "Ax-Kochen-Ershov transfer principle"
+  - "uniform decidability"
+  - "Gevrey Weierstrass systems"
+  - "Denef-Pas quantifier elimination"
+  - "Ax's differential Schanuel theorem"
