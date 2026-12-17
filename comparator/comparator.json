@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "ExponentialAKE",
+  "theorem_names": [
+    "ExponentialAKE.target1_gevrey_system_and_convergence",
+    "ExponentialAKE.target2_hironaka_grauert_and_noetherian",
+    "ExponentialAKE.target3_effective_wexp_and_zero_testing",
+    "ExponentialAKE.target4_thm3_exponential_ake_and_pas_qe",
+    "ExponentialAKE.target5_thm4_and_thm5_large_prime_transfer",
+    "ExponentialAKE.target6_lem21_torsion_free_disk_interdefinability",
+    "ExponentialAKE.target7_lem22_and_lem24_tower_adjugate_nakayama",
+    "ExponentialAKE.target8_thm1_local_padic_decidability",
+    "ExponentialAKE.target9_thm2_cp_full_disk_decidability",
+    "ExponentialAKE.target10_thm5_uniform_all_primes_decidability"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

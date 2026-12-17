@@ -36,17 +36,25 @@
 
 \title[One Algorithm Decides $p$-Adic Exponential Fields Across All Primes]{One Algorithm Decides $p$-Adic Exponential Fields\\Across All Primes}
 \author{Dave Goel}
-\dedicatory{\normalfont\footnotesize First version: December 14, 2026. This version: December 14, 2026.}
+\dedicatory{\normalfont\footnotesize $\vphantom{1}$First version: December 14, 2026.\textsuperscript{\normalfont 1}\quad This version: December 17, 2026.}
 \subjclass[2020]{Primary 03C60, 03B25, 11U05; Secondary 11S80, 12L05, 32P05}
 \keywords{$p$-adic exponential fields, Ax--Kochen--Ershov transfer principle, uniform decidability, Gevrey Weierstrass systems, Denef--Pas quantifier elimination, Ax's differential Schanuel theorem}
 
 \begin{document}
 
 \begin{abstract}
-We establish the Exponential Ax--Kochen--Ershov Transfer Principle and resolve the first-order decidability of $p$-adic exponential fields on their full convergence disks, locally at every prime and uniformly across all primes. For every prime $p$ and every finite extension $K/\mathbb{Q}_p$, we prove decidability of $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ (uniformly in $p$ for $\mathbb{Q}_p$), and effective model-completeness and decidability of $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on its full maximal open convergence disk. Introducing the uniform Gevrey separated Weierstrass system $\mathcal{G}$ over $(\mathbb{Q}, \{0\})$ with Hironaka--Grauert weighted division and Denef--Pas relative quantifier elimination, we prove that $\prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})/\mathcal{U} \equiv (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}})$. Using a computable strictly convergent Gevrey system and Ax's differential Schanuel theorem, we prove effective decidability of $k((t))_{\exp}$ for every decidable characteristic-$0$ field $k$, the asymptotic $p$-adic exponential theory, and uniform decidability across all primes $p$ with explicit thresholds $P(\varphi)$.
+We establish the Exponential Ax--Kochen--Ershov Transfer Principle and resolve the first-order decidability of $p$-adic exponential fields on their full convergence disks, locally at every prime and uniformly across all primes. For every prime $p$ and every finite extension $K/\mathbb{Q}_p$, we prove decidability of $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \log_p|_{1+\mathfrak{m}_K})$ (uniformly in $p$ for $\mathbb{Q}_p$), and effective model-completeness and decidability of $(\mathbb{C}_p, +, -, \cdot, 0, 1, \mathcal{O}_{\mathbb{C}_p}, \exp_p|_{\mathcal{D}_p})$ on its full maximal open convergence disk. Introducing the uniform Gevrey separated Weierstrass system $\mathcal{G}$ over $(\mathbb{Q}, \{0\})$ with Hironaka--Grauert weighted division and Denef--Pas relative quantifier elimination, we prove that $\prod_{p \ge 3} (\mathbb{Q}_p, +, \cdot, \exp_p|_{\mathfrak{m}})/\mathcal{U} \equiv (\mathbb{F}_{\mathcal{U}}((t)), +, \cdot, \exp|_{\mathfrak{m}})$. Using a computable strictly convergent Gevrey system and Ax's differential Schanuel theorem, we prove effective decidability of $k((t))_{\exp}$ for every decidable characteristic-$0$ field $k$, the asymptotic $p$-adic exponential theory, and uniform decidability across all primes $p$ with explicit thresholds $P(\varphi)$. The deduction of the main theorems from the stated analytic and logical inputs is verified in Lean.\footnotemark[2]
 \end{abstract}
 
 \maketitle
+\footnotetext[1]{\raggedright Public chronology (all times UTC):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item 2026-12-15, 07:55:04 UTC --- v1 (GitHub, first public release): Full PDF and \LaTeX{} source posted publicly on GitHub (\url{https://github.com/david44hello/paper_padic-exponential-ake}).
+\item 2026-12-15, 07:57:30 UTC --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25227658}{doi:10.5281/zenodo.25227658} (latest version at \href{https://doi.org/10.5281/zenodo.25227657}{doi:10.5281/zenodo.25227657}).
+\item 2026-12-15, 08:03:47 UTC --- v1 (Hexagon Math): Submitted as \href{https://hexagonmath.org/2612.02298v1}{hexagon:2612.02298v1} (published live at 09:45:59 UTC the same day).
+\item 2026-12-17 --- v2 (this version; GitHub tag \texttt{v2}): Added verified Lean~4 formalization (scope in footnote~2; source at \url{https://github.com/david44hello/paper_padic-exponential-ake/tree/v2/lean}).
+\end{itemize}}
+\footnotetext[2]{The deduction of the main theorems from their stated inputs, together with several elementary steps of the proofs, is formalized in Lean~4 (zero custom axioms; checked with \texttt{lake comparator} using \texttt{nanoda 0.4.32}; Lean source: \url{https://github.com/david44hello/paper_padic-exponential-ake/tree/v2/lean}). Details: the coefficient bounds behind $\exp \in \mathcal{G}_{0,1}$ and Lemmas~\ref{lem:5-2}--\ref{lem:5-3}, the Hironaka--Grauert weights and contraction estimate of Theorem~\ref{thm:5-4}, the threshold arithmetic and unit factorization of Proposition~\ref{pro:7-2}, the scaling and binomial valuation steps of Lemma~\ref{lem:2-1}, and the adjugate and Nakayama identities of Lemma~\ref{lem:2-4} are formalized unconditionally. The division statements of Theorems~\ref{thm:5-4} and~\ref{thm:5-5}(1), the zero test of Theorem~\ref{thm:7-3}, and the decision procedures and transfer statements of Theorems~\ref{thm:1}--\ref{thm:5} are derived from explicitly stated hypotheses: supplied model, translation and certificate data, the sentence-level consequence of Theorem~\ref{thm:6-1}, and the published inputs~\cite{Ax68,Ax71,Mar13,Mar17}. Only Theorems~\ref{thm:1}, \ref{thm:2} and~\ref{thm:5}(2) use the $p$-adic Schanuel bound of~\cite{OAI382}. The analytic constructions (including convergence, Noetherianity and the Weierstrass axioms of~$\mathcal{G}$, faithful flatness, the implicit function theorem) and the ultraproduct and automorphism constructions remain outside the formalization.}
 
 
 \section{Introduction and Main Results}\label{sec:intro}
@@ -1349,7 +1357,7 @@ Theorem~\ref{thm:1} decides $(K, +, -, \cdot, 0, 1, \exp_p|_{\mathcal{D}_K}, \lo
 \end{openquestion}
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, steered by the author, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result and claim in this paper and assumes full responsibility for its correctness.
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
 
 \begingroup\raggedright
 \begin{thebibliography}{OAI382}

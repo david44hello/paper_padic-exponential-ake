@@ -1,0 +1,20 @@
+/- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -/
+module
+
+public import ExponentialAKE
+
+#print axioms ExponentialAKE.target1_gevrey_system_and_convergence
+#print axioms ExponentialAKE.target2_hironaka_grauert_and_noetherian
+#print axioms ExponentialAKE.target3_effective_wexp_and_zero_testing
+#print axioms ExponentialAKE.target4_thm3_exponential_ake_and_pas_qe
+#print axioms ExponentialAKE.target5_thm4_and_thm5_large_prime_transfer
+#print axioms ExponentialAKE.target6_lem21_torsion_free_disk_interdefinability
+#print axioms ExponentialAKE.target7_lem22_and_lem24_tower_adjugate_nakayama
+#print axioms ExponentialAKE.target8_thm1_local_padic_decidability
+#print axioms ExponentialAKE.target9_thm2_cp_full_disk_decidability
+#print axioms ExponentialAKE.target10_thm5_uniform_all_primes_decidability
+#print axioms ExponentialAKE.formalSeriesAlgebra_zero_nonempty
+#print axioms ExponentialAKE.target3_consistency_witness
+#print axioms ExponentialAKE.target4_consistency_witness
+#print axioms ExponentialAKE.targets6_7_sample_consistency_witness
+#print axioms ExponentialAKE.targets5_7_8_9_10_joint_consistency_witness

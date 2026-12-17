@@ -1,6 +1,17 @@
-All rights reserved.
+Dual-Scope Repository License
+=============================
 
-Copyright (c) 2026 Dave Goel.
-No permission is granted to redistribute, modify, or create derivative works
-without prior written permission of the author, except as permitted by the
-hosting platform's public preprint terms.
+1. Manuscript and LaTeX source (`goel_exponential_ake_padic_v2.pdf`,
+   `goel_exponential_ake_padic_v2.tex`):
+   Copyright (C) 2026 Dave Goel. All rights reserved.
+   These manuscript files are provided for reading, review, and verification;
+   all other rights are reserved.
+
+2. Lean 4 formalization, comparator harness, scripts, and verification
+   documentation (`lean/`, `comparator/`, and root repository metadata):
+   Copyright (C) 2026 Dave Goel.
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use these files except in compliance with the License.
+   You may obtain a copy of the License in `LICENSE-APACHE` or at
+
+       http://www.apache.org/licenses/LICENSE-2.0
